@@ -14,6 +14,24 @@ A aplicação roda inteiramente no navegador: um ranking de rotas rurais, explic
 cruzado com a malha viária, propriedades rurais (limites reais do CAR, produção simulada) e relevo da regional. Não há
 backend — tudo é estático, e todo cálculo analítico é função pura sobre um cenário gerado uma vez.
 
+## Capturas de tela
+
+Todas com dado simulado (o selo "Dados simulados" aparece no topo de cada tela).
+
+**Panorama da regional** — leitura agregada dos 24 municípios, com o mapa em hexágonos coloridos pelo valor médio por propriedade.
+
+![Panorama da regional: mapa em hexágonos e valor da produção por município](pics/screenshot-1-panorama-regional.png)
+
+**Interdição de vias** — ao fechar uma via, as propriedades ficam isoladas (vermelho) ou com desvio (âmbar), e as demais são esmaecidas no mapa.
+
+![Interdição de vias: propriedades isoladas, desvios e efeito da via fechada](pics/screenshot-1-interdicao-vias.png)
+
+**Relações** — análise por grafo: da cadeia produtiva às propriedades e corredores relacionados, com o realce correspondente no mapa.
+
+![Relações: grafo da cadeia Café e propriedades relacionadas no mapa](pics/screenshot-1-relacoes.png)
+
+![Relações: corredor selecionado e as cinco propriedades que ele atende](pics/screenshot-2-relacoes.png)
+
 ## Contexto do projeto
 
 Este repositório nasceu de uma especificação original (mantida só localmente pela equipe, fora do git)
