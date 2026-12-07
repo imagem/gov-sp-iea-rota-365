@@ -1,0 +1,15 @@
+/* Tailwind sem o reset (preflight): a interface atual já tem o seu CSS, e esta task não pode mudar nada na tela.
+   Entram só o tema (derivado de tokens.css, via tailwind.config.ts) e os utilitários. As camadas ficam declaradas
+   aqui; o CSS próprio (app.css, glass.css) não está em camada e, por isso, continua vencendo os utilitários onde
+   as regras colidirem — os componentes novos usam utilitários e as regras antigas saem conforme são reescritas.
+
+   Fontes: no Tailwind 4 a detecção automática varre o projeto inteiro e o `content` da config não a governa.
+   `source(none)` a desliga; só index.html e os .ts de src/ são lidos. Em v4 os utilitários sem valor de tema
+   (classes de z-index numérico, `container`, `hidden`...) existem independentemente do tema, então o que mantém
+   a escala nomeada de z-index é isto, mais tests/ui/zindex.test.ts, que reprova o uso numérico no código. */
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../../index.html";
+@source "../**/*.ts";
+@config "../../tailwind.config.ts";

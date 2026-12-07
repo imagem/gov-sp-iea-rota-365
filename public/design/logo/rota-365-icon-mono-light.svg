@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Rota 365 Ícone Monocromático Claro">
+  <title>Rota 365 — Ícone Monocromático Claro</title>
+  <defs>
+    <clipPath id="innerClip-mono-light-v2">
+      <circle cx="64" cy="64" r="42"/>
+    </clipPath>
+  </defs>
+  <!-- Clipped Perspective Rural Road -->
+  <g clip-path="url(#innerClip-mono-light-v2)">
+    <path d="M 33 108 C 41 85, 57 78, 60 64 C 62.5 53, 53 47, 56 39 C 58 33, 66 29, 73 29 C 67 33, 64 38, 66 44 C 69 52, 82 59, 85 75 C 87 88, 91 98, 96 108 Z" fill="#F8FAFC"/>
+    <path d="M 64 104 C 65 90, 68.5 79, 66.5 67 C 64.8 56, 59.5 49, 61.5 40.5 C 62.3 37, 64.5 34.8, 66.8 33.5" fill="none" stroke="#0F172A" stroke-width="3" stroke-linecap="round" stroke-dasharray="5.5 5.5"/>
+  </g>
+  <!-- Outer 365 Cycle Arcs -->
+  <path d="M 103.4 94.8 A 50 50 0 1 1 64 14" fill="none" stroke="#F8FAFC" stroke-width="8" stroke-linecap="round"/>
+  <path d="M 111.3 47.8 A 50 50 0 0 1 108.9 85.8" fill="none" stroke="#F8FAFC" stroke-width="8" stroke-linecap="round" opacity="0.45"/>
+  <!-- Telemetry Beacon on Orbital Path -->
+  <circle cx="101.2" cy="30.5" r="9.5" fill="#F8FAFC" opacity="0.2"/>
+  <circle cx="101.2" cy="30.5" r="5.5" fill="#F8FAFC"/>
+  <circle cx="101.2" cy="30.5" r="2" fill="#0F172A"/>
+</svg>

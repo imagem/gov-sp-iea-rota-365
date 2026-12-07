@@ -1,0 +1,327 @@
+/* Tokens da interface: sistema de vidro portado de defesa-civil-sp e adaptado ao IEA.
+   O tema escuro é o padrão; `aplicarTema` (src/ui/common/Tema.ts) escreve data-tema na raiz.
+
+   Contrastes (WCAG 2.1 AA, C-9), texto normal >= 4,5:1. Medidos com a luminância relativa da WCAG;
+   o vidro foi medido no pior caso (mapa todo branco sob o vidro escuro; todo preto sob o claro):
+   ESCURO  texto #e8eef7 / fundo #070b14 = 16,9; fraco #b4c2d6 / fundo = 10,6; azul-IEA #4da3f0 / #070b14 = 7,3 (/ opaca #121a2b = 6,5);
+           vidro (alfa .82/.78) sobre branco: texto 8,8 / 8,5, fraco 5,7 / 5,5.
+   CLARO   texto #101725 / fundo #fafaed = 17,0; fraco #2f3b52 / fundo = 10,5; azul-IEA #0c5da4 / #fafaed = 6,4;
+           vidro (alfa .82/.78) sobre preto: texto 11,2 / 9,6, fraco 7,0 / 6,0.
+   ATENÇÃO: o azul institucional (--cor-institucional e --cor-institucional-fraca) é só ACENTO. Sobre .vidro no pior caso
+   dá 3,6 a 4,2:1 (a -fraca no claro dá 4,13:1: reprova). Para texto, use .vidro-forte ou superfície opaca.
+   selo #ffffff sobre #7a4300 = 8,0:1 (inalterado, C-1); chip #1a237e sobre #e8eaf6 = 11,1:1 (e o inverso no escuro). */
+
+:root {
+  color-scheme: dark;
+
+  --cor-fundo: #070b14;
+  --cor-fundo-alt: #0c1322;
+  --cor-texto: #e8eef7;
+  --cor-texto-fraco: #b4c2d6;
+  --cor-borda: rgba(255, 255, 255, 0.14);
+
+  --cor-acento: #38bdf8;
+  /* Texto clicável (nomes nas tabelas, ⓘ, ✓ do combo). No escuro é o próprio acento (#38bdf8 / #070b14 = 9,4:1);
+     no claro o acento dá 2,0:1 sobre o vidro e reprova, então lá vale o azul institucional (6,4:1). Medido na revisão
+     final, 2026-11-21. */
+  --cor-link: #38bdf8;
+  --cor-ok: #34d399;
+  --cor-atencao: #fbbf24;
+  --cor-alta: #fb923c;
+  --cor-critica: #f43f5e;
+
+  /* Cores das lentes (§6.2). Identificam o BOTÃO: não tingem o mapa (lá valem as classes de prioridade
+     de renderers.ts) nem os gráficos (lá vale o tema categórico por entidade).
+
+     A COR MARCA O GRUPO, NÃO A LENTE. A lente é identificada por ícone e rótulo. Isso não é estética:
+     uma cor por lente foi medida no validate_palette.js da skill dataviz e REPROVOU todos-contra-todos,
+     que é o teste certo porque as oito ficam visíveis ao mesmo tempo. Violeta × azul dava ΔE 1,9 para
+     protanopia (a mesma cor), e laranja × vermelho crítico dava ΔE 6,8 em visão normal, abaixo do piso
+     15 que nenhuma codificação secundária desculpa. Busca exaustiva: NENHUMA combinação de quatro
+     matizes categóricas do tema convive com o trio de status. Com a família de alerta na ponta quente,
+     sobra uma única matiz categórica segura, o azul.
+
+     As duas CORES DE GRUPO, medidas: pior par ΔE 25,7 (deuteranopia) e 31,9 (visão normal), passa em
+     tudo. Os QUATRO hexes que ficam lado a lado na barra, não: grave × atenção dá ΔE 13,6 em visão
+     normal, abaixo do piso 15, e os dois ficam fora da banda de luminosidade. Isso é herdado da paleta
+     de status da skill (#ec835a e #fab219 são os valores de referência de serious e warning) e é isento
+     por escopo — o validador cobre paletas categóricas, e status é escala ordenada. Mas está escrito
+     aqui porque a consequência é prática: quem lê gravidade na barra lê o ÍCONE e o RÓTULO, não a matiz.
+
+     Antes de mexer aqui, rode o validador com --pairs all; `tests/ui/paleta-lentes.test.ts` trava os
+     valores justamente para que a próxima troca seja deliberada. */
+  --cor-lente-explorar: #3987e5;
+  --cor-lente-sessao: var(--cor-texto-fraco);
+
+  /* Dentro do grupo Alerta a cor varia por GRAVIDADE, não por identidade: é a escala de status, que é
+     reservada e ordenada, e viaja sempre com ícone e rótulo. Fica fora do teste categórico por escopo
+     — a própria skill limita o validador a paletas categóricas. */
+  --cor-lente-critico: #d03b3b;
+  --cor-lente-grave: #ec835a;
+  --cor-lente-atencao: #fab219;
+
+  /* ====================================================================
+     PADRÃO DE AMOSTRAGEM DOS GRÁFICOS (Bloco V, V-001 a V-005).
+     Quatro trabalhos de cor, quatro famílias de token, e NENHUM gráfico escolhe cor fora daqui.
+     O documento que explica o padrão é docs/padrao-amostragem.md; os números abaixo são a medição.
+
+     A REGRA QUE SUSTENTA TUDO: UMA SUPERFÍCIE, UM TRABALHO DE COR. Ela não é gosto, é o que sobrou
+     de uma varredura exaustiva. Com a paleta de status na mesma superfície, as matizes que ainda se
+     separam de TODO degrau de status cabem num arco contíguo de 220° a 350° — vermelho, laranja,
+     amarelo, verde e teal estão queimados —, e dentro desse arco o maior conjunto categórico que
+     passa todos-contra-todos é TRÊS, em todo L testado e nos dois temas. Quatro séries existem,
+     portanto, só onde status não está. Quem puser os dois juntos não tem paleta: tem uma escolha
+     entre quatro séries e a escala de gravidade.
+
+     Antes de mexer em qualquer valor daqui, rode scripts/validate_palette.js da skill dataviz com
+     --pairs all nos DOIS temas, contra as superfícies do pior caso (o vidro deixa o mapa passar):
+     escuro #3a414f, claro #cdcdc2. tests/ui/padraoAmostragem.test.ts trava os hexes para que a
+     próxima troca seja deliberada. */
+
+  /* 1. CATEGÓRICA — identidade. Ordem FIXA, nunca ciclada: a quinta série não ganha cor nova, vira
+     "outras" ou vai para pequenos múltiplos. Reservadas às ROTAS ALTERNATIVAS (D-037): cadeias vão a
+     monocromático com rótulo direto, e perfis de peso não recebem cor de série.
+     Medido: pior par CVD ΔE 12,4 (protan) e 14,8 (tritan); visão normal ΔE 21,3. Alvo da skill: 8.
+     As quatro são frias de propósito — não bastava passarem na medição, tinham de não PARECER status.
+     O contraste contra o vidro no pior caso dá WARN ("relief required"): é obrigação de rótulo
+     direto em todo gráfico categórico, não recomendação. */
+  --cor-serie-1: #0465af;
+  --cor-serie-2: #13a692;
+  --cor-serie-3: #bd50fd;
+  --cor-serie-4: #af0873;
+
+  /* 2. SEQUENCIAL — magnitude. Matiz única, luminosidade monotônica, do menor ao maior. Os degraus
+     MUDAM com o tema, e isso é da natureza da escala: num fundo escuro o valor alto é o degrau mais
+     claro, num fundo claro é o mais escuro. Medido com --ordinal (monotonia, ΔL >= 0,06, matiz única)
+     e com as DUAS pontas por contraste, porque o piso de 2:1 que o validador cobra é o da ponta clara
+     e num fundo escuro quem some é a outra. Escuro: 8,61:1 e 3,55:1. */
+  --cor-seq-1: #3b9cf6;
+  --cor-seq-2: #65b2fe;
+  --cor-seq-3: #8fc6ff;
+  --cor-seq-4: #b9dafd;
+  --cor-seq-5: #ddedff;
+
+  /* 3. DIVERGENTE — polaridade. TRÊS degraus, não cinco, e a razão é medida: numa divergente de cinco
+     os degraus internos das duas pernas ficam a ΔE 0,7 para deuteranopia — perto do meio as duas
+     pernas são a mesma cor. Isso é geometria de qualquer divergente, não escolha ruim de matiz. Então
+     só polos e um cinza neutro no meio (nunca uma matiz no meio), e só onde a POSIÇÃO também diz o
+     sinal: barra que sai do zero para um lado ou para o outro. Polos: ΔE 14,1 (deutan), 35,3 (normal). */
+  --cor-div-neg: #af0873;
+  --cor-div-neutro: #9aa3b2;
+  --cor-div-pos: #13a692;
+
+  /* 4. STATUS — estado. RESERVADA: nunca vira "série 5". Espelha CLASSES_PRIORIDADE de config/theme.ts,
+     que é o que o mapa desenha; o teste trava os dois um contra o outro para não contarem histórias
+     diferentes sobre o mesmo segmento.
+     ELA REPROVA O TESTE CATEGÓRICO, e está aqui assim de propósito: pior par em visão normal ΔE 13,7
+     (abaixo do piso 15) e pior par CVD ΔE 2,3 (protan). É escala ORDENADA, isenta por escopo — mas só
+     se sustenta porque viaja SEMPRE com rótulo e ordem. Tirar o rótulo de um gráfico de prioridade não
+     deixa o gráfico mais limpo: deixa-o ilegível para quem não separa laranja de vermelho. */
+  --cor-status-critica: #b71c1c;
+  --cor-status-alta: #e65100;
+  --cor-status-media: #f9a825;
+  --cor-status-baixa: #2e7d32;
+
+  /* Tinta dos gráficos: eixo, grade e rótulo NUNCA vestem a cor da série. A grade é recessiva de
+     propósito — ela existe para ser atravessada pelo olho, não lida. */
+  --cor-grafico-eixo: var(--cor-texto-fraco);
+  --cor-grafico-grade: var(--divisor-fraco);
+
+  --raio: 14px;
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 12px;
+  --espaco-4: 16px;
+  --espaco-5: 24px;
+
+  --fonte: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fonte-mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
+
+  /* Escala tipográfica (§6.5): quatro degraus. O Tailwind (tailwind.config.ts) mapeia exatamente estes. */
+  --texto-rotulo: 11px; /* rótulos, legendas, cabeçalhos de coluna */
+  --texto-rotulo-linha: 14px;
+  --texto-corpo: 13px; /* texto corrido, linhas de tabela */
+  --texto-corpo-linha: 18px;
+  --texto-destaque: 16px; /* títulos de bloco, valores de apoio */
+  --texto-destaque-linha: 22px;
+  --texto-heroi: 28px; /* o número que o bloco existe para mostrar */
+  --texto-heroi-linha: 32px;
+
+  /* Azul do símbolo do IEA, amostrado de design/iea-cor-transparente.gif (círculo: #0c5da4, no tema claro).
+     No escuro usa-se uma variante mais clara do mesmo azul, que alcança 7,3:1 sobre o fundo. */
+  --cor-institucional: #4da3f0;
+  --cor-institucional-fraca: #9cc9f5;
+
+  /* Vidro: .vidro é deliberadamente pouco opaco para a geografia seguir visível sob os painéis;
+     .vidro-forte (cabeçalho, popovers, modal) é mais opaco: ali a leitura de texto denso vem antes da transparência. */
+  --vidro-fundo-1: rgba(15, 23, 40, 0.82);
+  --vidro-fundo-2: rgba(9, 14, 25, 0.78);
+  --vidro-forte-fundo-1: rgba(12, 19, 34, 0.9);
+  --vidro-forte-fundo-2: rgba(7, 11, 20, 0.86);
+  --vidro-sombra: rgba(0, 0, 0, 0.38);
+  --vidro-forte-sombra: rgba(0, 0, 0, 0.5);
+  --vidro-realce: rgba(255, 255, 255, 0.14);
+  --vidro-fallback: #090e19; /* opaco: o fallback não pode depender de backdrop-filter */
+
+  --superficie-fraca: rgba(255, 255, 255, 0.04);
+  --superficie-media: rgba(255, 255, 255, 0.07);
+  --superficie-forte: rgba(255, 255, 255, 0.14);
+  --divisor-fraco: rgba(255, 255, 255, 0.05);
+
+  /* Superfície opaca: controles do mapa, com contraste constante contra qualquer basemap. */
+  --superficie-opaca: #121a2b;
+  --superficie-opaca-hover: #1b2740;
+
+  --botao-fundo: rgba(255, 255, 255, 0.07);
+  --botao-fundo-hover: rgba(255, 255, 255, 0.14);
+  --botao-primario-fundo: rgba(77, 163, 240, 0.22);
+  --botao-primario-fundo-hover: rgba(77, 163, 240, 0.34);
+  --botao-primario-borda: rgba(77, 163, 240, 0.6);
+  --botao-perigo-fundo: rgba(244, 63, 94, 0.18);
+  --botao-perigo-fundo-hover: rgba(244, 63, 94, 0.3);
+  --botao-perigo-borda: rgba(244, 63, 94, 0.5);
+
+
+  /* Barra de rolagem: acompanha o vidro. O polegar é o texto fraco do tema a 45%, o que o mantém visível sobre vidro
+     escuro e sobre vidro claro sem a barra clara e larga do sistema; a trilha é transparente. */
+  --rolagem-polegar: color-mix(in srgb, var(--cor-texto-fraco) 45%, transparent);
+  --rolagem-polegar-hover: color-mix(in srgb, var(--cor-texto-fraco) 75%, transparent);
+
+  --modal-scrim: rgba(3, 6, 12, 0.66);
+  --campo-fundo: rgba(0, 0, 0, 0.34);
+
+  /* Tokens anteriores do IEA: selo de dado simulado (C-1) e chip de vintage (C-2), contraste verificado.
+     O selo não muda com o tema. As superfícies ainda herdam do Calcite (sai na Task 15b), com fallback próprio. */
+  --iea-selo-fundo: #7a4300;
+  --iea-selo-texto: #ffffff;
+  --iea-selo-borda: #ffcc80;
+  --iea-chip-fundo: #e8eaf6;
+  --iea-chip-texto: #1a237e;
+  --iea-chip-borda: #3949ab;
+  --iea-aviso-texto: #7a4300;
+  /* Monograma da persona (2026-11-10). Índigo escuro com texto branco: contraste 10,4:1, folgado em AAA, e
+     da mesma família do chip de vintage. O avatar é IDENTIDADE, não simbologia — por isso fica fora da
+     paleta de prioridade (vermelho/laranja/amarelo/verde), onde cor significa classe. Não muda com o tema,
+     pelo mesmo motivo do selo: a pessoa é a mesma no claro e no escuro. */
+  --iea-avatar-fundo: #283593;
+  --iea-avatar-texto: #ffffff;
+  /* Efeito da interdição: o mesmo vermelho e o mesmo âmbar do mapa (`map/interdicaoOverlay.ts`). A cor NUNCA vem
+     sozinha (C-9): isolada é círculo cheio, desvio é quadrado vazado, no mapa e na lista. Iguais nos dois temas. */
+  --iea-interd-isolada: #c62828;
+  --iea-interd-desvio: #e68200;
+  /* Aptidão: as cores do mapa (`map/aptidaoOverlay.ts`), sempre com a forma junto (C-9): apta é círculo, marginal é
+     losango, inapta é quadrado — no mapa, na matriz e na tabela. Iguais nos dois temas. */
+  --iea-apt-apta: #2e7d32;
+  --iea-apt-marginal: #f5ab35;
+  --iea-apt-inapta: #c62828;
+  /* Os seis critérios da nota, na calibração (barra "do que a nota é feita" e pontos do 1º colocado). Fogem de
+     propósito do vermelho, laranja, amarelo e verde, que no app significam CLASSE de prioridade; e a cor nunca vem
+     sozinha: a legenda e as barras levam o nome do critério em texto (C-9). Iguais nos dois temas. */
+  --iea-fator-f1: #4e79a7;
+  --iea-fator-f2: #b07aa1;
+  --iea-fator-f3: #76b7b2;
+  --iea-fator-f4: #9c755f;
+  --iea-fator-f5: #8f8bd8;
+  --iea-fator-f6: #d37295;
+  --iea-superficie: var(--calcite-color-foreground-1, #ffffff);
+  --iea-texto: var(--calcite-color-text-1, #151515);
+  --iea-texto-suave: var(--calcite-color-text-2, #4a4a4a);
+  --iea-borda: var(--calcite-color-border-3, #cacaca);
+  --iea-rodape-altura: 44px;
+  /* Trilha de ícones e faixa de trabalho (§6.1). A aba é o que sobra da faixa recolhida: o valor tem de bater
+     com ALTURA_ABA_PX de src/ui/Faixa.ts, que é o número que a grade consome — tests/ui/faixa.test.ts trava os dois. */
+  --iea-trilha-largura: 52px;
+  --iea-faixa-aba-altura: 40px;
+
+  /* Escala de empilhamento (R-2): UM lugar nomeia todos os z-index da aplicação; nenhuma task inventa número.
+     Ordem sobre o mapa: lateral < controles < cartão < popover; acima da área do mapa: barra < popover da barra < modal < dica.
+     O modal cobre a página inteira de propósito (inclusive barra e rodapé), com o scrim; a dica fica acima dele,
+     para ler-se dentro de um diálogo. O selo de dado simulado (C-1) agora vive só no rodapé, em fluxo normal —
+     não precisa de z-index próprio.
+     Quem precisa de camada nova escolhe um destes nomes; se nenhum serve, o lugar de criar outro é este bloco.
+     Mantenha os números em sincronia com tests/ui/zindex.test.ts, que trava a ordem. */
+  --z-lateral: 10; /* painéis laterais */
+  --z-mapa-controles: 11; /* zoom, home, escala e coordenadas (Camadas e Basemap foram para a trilha, D-026) */
+  --z-mapa-cartao: 12; /* cartão da rota ancorado sobre o mapa (Task 7) */
+  --z-mapa-popover: 13; /* popovers de Camadas e Basemap; ancorados na trilha, vivem no body (ver Popover.ts) */
+  --z-janelas: 18; /* janelas flutuantes de apoio sobre o mapa (arrastáveis, acima dos controles) */
+  --z-barra: 20; /* barra superior e rodapé, fora da área do mapa */
+  --z-popover-barra: 40; /* popovers do tripleto, na barra */
+  --z-modal: 50; /* diálogos modais, cobrem a página */
+  --z-dica: 60; /* dica em hover: sempre por cima */
+}
+
+/* Sem data-tema (antes de aplicarTema), os tokens do IEA seguem a preferência do sistema, como antes. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema]) {
+    --iea-chip-fundo: #1a237e;
+    --iea-chip-texto: #e8eaf6;
+    --iea-chip-borda: #9fa8da;
+    --iea-aviso-texto: #ffcc80;
+  }
+}
+
+:root[data-tema="escuro"] {
+  --iea-chip-fundo: #1a237e;
+  --iea-chip-texto: #e8eaf6;
+  --iea-chip-borda: #9fa8da;
+  --iea-aviso-texto: #ffcc80;
+}
+
+/* Tema claro: troca fundo, texto, borda e material de vidro/botões. As cores de domínio
+   (acento, ok, atenção, alta, crítica) não mudam: são simbologia e significam o mesmo nos dois temas. */
+:root[data-tema="claro"] {
+  color-scheme: light;
+
+  --cor-fundo: #fafaed;
+  --cor-fundo-alt: #ffffff;
+  --cor-texto: #101725;
+  --cor-texto-fraco: #2f3b52;
+  --cor-borda: rgba(16, 23, 37, 0.2);
+
+  /* Azul do círculo do símbolo do IEA, amostrado do arquivo da marca. */
+  --cor-institucional: #0c5da4;
+  --cor-institucional-fraca: #3f5470;
+  --cor-link: #0c5da4;
+
+  --superficie-opaca: #fffff6;
+  --superficie-opaca-hover: #f1f1e0;
+
+  --vidro-fundo-1: rgba(250, 250, 237, 0.82);
+  --vidro-fundo-2: rgba(244, 244, 228, 0.78);
+  --vidro-forte-fundo-1: rgba(252, 252, 243, 0.94);
+  --vidro-forte-fundo-2: rgba(243, 243, 226, 0.9);
+  --vidro-sombra: rgba(16, 23, 37, 0.12);
+  --vidro-forte-sombra: rgba(16, 23, 37, 0.16);
+  --vidro-realce: rgba(255, 255, 255, 0.7);
+  --vidro-fallback: #fafaed; /* opaco */
+
+  --superficie-fraca: rgba(16, 23, 37, 0.035);
+  --superficie-media: rgba(16, 23, 37, 0.06);
+  --superficie-forte: rgba(16, 23, 37, 0.1);
+  --divisor-fraco: rgba(16, 23, 37, 0.08);
+
+  --botao-fundo: rgba(16, 23, 37, 0.05);
+  --botao-fundo-hover: rgba(16, 23, 37, 0.1);
+  --botao-primario-fundo: rgba(12, 93, 164, 0.14);
+  --botao-primario-fundo-hover: rgba(12, 93, 164, 0.22);
+  --botao-primario-borda: rgba(12, 93, 164, 0.55);
+  --botao-perigo-fundo: rgba(225, 29, 72, 0.12);
+  --botao-perigo-fundo-hover: rgba(225, 29, 72, 0.2);
+  --botao-perigo-borda: rgba(225, 29, 72, 0.45);
+
+
+  --campo-fundo: rgba(16, 23, 37, 0.05);
+
+  /* Padrão de amostragem no tema claro. As QUATRO categóricas não mudam: foram escolhidas justamente
+     por passarem nos dois temas com o mesmo hex, o que mantém "série 2" a mesma coisa em toda a
+     aplicação. Mudam a sequencial, que inverte de lado (aqui o valor alto é o degrau ESCURO, porque o
+     fundo é claro), e o neutro da divergente. Medido contra o vidro claro no pior caso, #cdcdc2:
+     ponta clara 2,90:1, ponta escura 8,51:1; neutro 3,66:1. */
+  --cor-seq-1: #0a77cb;
+  --cor-seq-2: #0064ad;
+  --cor-seq-3: #03528e;
+  --cor-seq-4: #044070;
+  --cor-seq-5: #002f56;
+  --cor-div-neutro: #5c6577;
+}

@@ -1,0 +1,18 @@
+# Arquivos ocultos ficam fora do git, exceto os dois abaixo.
+.*
+!.gitignore
+!.env.example
+
+node_modules/
+dist/
+coverage/
+public/data/
+
+# Só locais: material de apoio, dados de origem e os scripts de geração/publicação (usam o portal da Imagem).
+# O que o build precisa mora em build/; o que o app usa de dado congelado, em src/data/geo/base/.
+dados/
+dados-brutos/
+docs/
+scripts/
+tests/scripts/
+DECISIONS.md

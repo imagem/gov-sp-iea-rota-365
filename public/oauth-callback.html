@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Concluindo o login…</title>
+    <!-- Página de retorno do login OAuth em popup (padrão `OAuthInfo.popupCallbackUrl` do SDK). Devolve a resposta do
+         portal à janela que abriu o popup e fecha. Sem ela, o servidor caía na aplicação inteira e a janela de origem
+         nunca recebia a credencial (spike da etapa 5, 2026-11-25). Mesma lógica do guarda em `index.html`. -->
+    <script>
+      (function () {
+        try {
+          var o = window.opener;
+          if (o && o.location.origin === window.location.origin) {
+            if (window.location.hash) o.dispatchEvent(new CustomEvent("arcgis:auth:hash", { detail: window.location.hash }));
+            else if (window.location.search) o.dispatchEvent(new CustomEvent("arcgis:auth:location:search", { detail: window.location.search }));
+          }
+        } catch (e) { /* opener de outra origem: não entrega nada */ }
+        window.close();
+      })();
+    </script>
+  </head>
+  <body>Concluindo o login… pode fechar esta janela.</body>
+</html>

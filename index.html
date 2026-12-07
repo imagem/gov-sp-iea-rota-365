@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IEA · Inteligência Territorial Rural CATI-SJRP</title>
+    <!-- Tema do SDK: as duas folhas nascem inertes (media="not all") e `sincronizarTema` (src/ui/shell.ts) ativa a do tema efetivo.
+         Assim a folha clara nunca aparece antes do boot com SO claro (C-11, R-12). Assets locais (sem CDN). -->
+    <link rel="stylesheet" href="/assets/arcgis/esri/themes/light/main.css" media="not all" />
+    <link rel="stylesheet" href="/assets/arcgis/esri/themes/dark/main.css" media="not all" />
+    <style>
+      html,
+      body,
+      #app {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+      }
+      .iea-coordenadas {
+        padding: 4px 8px;
+        font-size: 12px;
+      }
+      .iea-opacidade {
+        display: block;
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+    </style>
+    <!-- Retorno do login em popup (OAuth): se o portal devolveu para cá numa janela aberta por esta mesma origem,
+         entrega a resposta à janela de origem e fecha, em vez de subir a aplicação inteira no popup. Roda antes do app. -->
+    <script>
+      (function () {
+        var q = window.location.search, h = window.location.hash;
+        var temCodigo = /[?&]code=/.test(q) && /[?&]state=/.test(q);
+        var temToken = /access_token=/.test(h);
+        var o = window.opener;
+        if (!o || !(temCodigo || temToken)) return;
+        try {
+          if (o.location.origin !== window.location.origin) return;
+          if (temToken) o.dispatchEvent(new CustomEvent("arcgis:auth:hash", { detail: h }));
+          else o.dispatchEvent(new CustomEvent("arcgis:auth:location:search", { detail: q }));
+          window.close();
+        } catch (e) { /* opener de outra origem: segue o boot normal */ }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

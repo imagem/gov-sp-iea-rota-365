@@ -1,0 +1,48 @@
+{
+  "name": "gov-sp-iea-score-vias",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Rota 365 - priorização de rotas rurais, Regional CATI-SJRP (demonstração, dados simulados)",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:cov": "vitest run --coverage",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@arcgis/core": "^5.1.26",
+    "@esri/calcite-components": "^5.1.2",
+    "@observablehq/plot": "^0.6.19",
+    "d3-drag": "^3.0.1",
+    "d3-dsv": "^3.0.2",
+    "d3-selection": "^3.0.1",
+    "d3-zoom": "^3.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/d3-drag": "^3.0.7",
+    "@types/d3-dsv": "^3.0.7",
+    "@types/d3-selection": "^3.0.12",
+    "@types/d3-zoom": "^3.0.9",
+    "@types/node": "^26.6.3",
+    "@vitest/coverage-v8": "^5.0.2",
+    "eslint": "^10.11.0",
+    "geotiff": "^3.0.5",
+    "jsdom": "^30.1.1",
+    "osm-pbf-parser": "^2.3.0",
+    "prettier": "^3.9.9",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.19.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.1",
+    "vite-plugin-static-copy": "^4.1.1",
+    "vitest": "^5.0.2"
+  }
+}

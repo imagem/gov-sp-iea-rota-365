@@ -1,0 +1,4930 @@
+@import "./glass.css";
+
+/* Barras de rolagem (§6.6): finas, com a cor do vidro, em toda superfície com overflow. `scrollbar-width` e
+   `scrollbar-color` valem no Firefox e no Chrome 121+; nesses, o ::-webkit-scrollbar é ignorado de propósito. As
+   regras webkit abaixo só entram onde `scrollbar-color` não existe (Safari e Chrome antigos). */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--rolagem-polegar) transparent;
+}
+@supports not (scrollbar-color: auto) {
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-track,
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--rolagem-polegar);
+    border-radius: 4px;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--rolagem-polegar-hover);
+  }
+}
+
+/* Números tabulares (§6.5): colunas alinham e os valores não dançam ao atualizar. */
+table,
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* html, body e #app têm a altura definida em index.html (evita o salto antes do CSS carregar). */
+
+/* Shell em vidro (§6.1): grade de QUATRO linhas — barra · miolo · faixa de trabalho · rodapé. Só o miolo é
+   flexível (`1fr`); as outras três são `auto`, então a altura da faixa SAI da altura do mapa. É isto que faz a
+   faixa ser linha de grade e não sobreposição: nada aqui flutua sobre o mapa. No miolo, a trilha é uma coluna
+   fina e o mapa ocupa o resto; só o painel de detalhe (direita) ainda flutua sobre o mapa. */
+.iea-shell {
+  display: grid;
+  /* Duas linhas desde 2026-11-10: barra superior e miolo. O rodapé saiu (virou `.iea-creditos`, sobre o
+     mapa), e com ele as duas faixas `auto` que fechavam a grade. */
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: var(--fonte);
+}
+
+/* A barra superior tem DUAS linhas: marca/título/tripleto e, abaixo, a barra de lentes. `flex-wrap` é o
+   mecanismo — a barra de lentes é o último filho e declara `flex: 1 0 100%`, então quebra sempre para a
+   linha de baixo, em qualquer largura. Os oito rótulos não cabem ao lado do título em 1440 px, e abreviá-los
+   tiraria o que distingue as quatro lentes que dividem a mesma cor (§6.2). */
+.iea-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-2) var(--espaco-4);
+  border-radius: 0;
+  border-width: 0 0 1px;
+  color: var(--cor-texto);
+  z-index: var(--z-barra);
+}
+.iea-marca {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  flex: none;
+}
+/* Logo ROTA365 horizontal: a versão escura (texto claro) no tema escuro, que é o padrão, e a clara no tema claro. */
+.iea-marca__logo {
+  display: block;
+  height: 40px;
+  width: auto;
+}
+.iea-marca__logo--claro {
+  display: none;
+}
+:root[data-tema="claro"] .iea-marca__logo--escuro {
+  display: none;
+}
+:root[data-tema="claro"] .iea-marca__logo--claro {
+  display: block;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-tema]) .iea-marca__logo--escuro {
+    display: none;
+  }
+  :root:not([data-tema]) .iea-marca__logo--claro {
+    display: block;
+  }
+}
+/* O título ocupa a sobra da linha e quebra em duas antes de a barra quebrar (2026-11-23): com o selo na barra, a
+   800 px o tripleto descia para uma segunda linha e o selo ficava longe do botão de introdução. */
+.iea-topo__titulo {
+  flex: 1 1 0;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  min-width: 0;
+}
+.iea-topo__espaco {
+  flex: 0 0 0;
+}
+/* O selo de dado simulado (C-1) fica na barra, colado ao tripleto; nunca encolhe nem quebra. */
+.iea-topo > .iea-selo {
+  flex: none;
+}
+.iea-tripleto {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  flex: none;
+}
+.iea-tripleto__celula {
+  position: relative;
+}
+.iea-topo__botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+}
+.iea-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: max-content;
+  max-width: 260px;
+  padding: var(--espaco-3) var(--espaco-4);
+  font-size: 13px;
+  color: var(--cor-texto);
+  z-index: var(--z-popover-barra);
+}
+.iea-popover[hidden] {
+  display: none;
+}
+
+/* O miolo é duas colunas: trilha fina e mapa. O SDK dimensiona a vista pelo contêiner do mapa, que agora é uma
+   célula da grade — ao recolher ou expandir a faixa, a célula muda de altura e a vista acompanha. */
+.iea-miolo {
+  position: relative;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.iea-mapa {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  /* Geometria do layout em três zonas (orientação do Raul, 2026-11-21): filtros à esquerda, resultados à direita,
+     tabela embaixo. O shell só DECLARA o estado de cada zona no mapa (data-painel-esq, data-zona-dir,
+     data-zona-baixo); daqui saem as larguras, e delas o lugar dos controles e dos créditos. Zona ausente ocupa 0. */
+  --largura-painel-esq: 460px;
+  --largura-zona-dir: 380px;
+  --altura-zona-baixo: 260px;
+  --zona-recolhida: 40px;
+  --ocupa-dir: 0px;
+  --ocupa-baixo: 0px;
+}
+.iea-mapa[data-painel-esq="estreito"] {
+  --largura-painel-esq: 340px;
+}
+.iea-mapa[data-zona-dir="aberta"] {
+  --ocupa-dir: calc(var(--largura-zona-dir) + var(--espaco-3));
+}
+.iea-mapa[data-zona-dir="recolhida"] {
+  --ocupa-dir: calc(var(--zona-recolhida) + var(--espaco-3));
+}
+.iea-mapa[data-zona-baixo="aberta"] {
+  --ocupa-baixo: calc(var(--altura-zona-baixo) + var(--espaco-3));
+}
+.iea-mapa[data-zona-baixo="recolhida"] {
+  --ocupa-baixo: calc(var(--zona-recolhida) + var(--espaco-3));
+}
+
+/* Trilha de ícones (§6.1): fina, permanente, só ícones. Troca a página da faixa à mão; a lente a escolhe junto
+   com os controles. No fim dela moram as operações do mapa: camadas, basemap e proveniência. */
+.iea-trilha {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-1);
+  width: var(--iea-trilha-largura);
+  box-sizing: border-box;
+  padding: var(--espaco-2) 6px;
+  border-radius: 0;
+  border-width: 0 1px 0 0;
+  overflow-y: auto;
+}
+.iea-trilha__grupo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-1);
+}
+.iea-trilha__grupo--fim {
+  margin-top: auto;
+}
+.iea-trilha__botao {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+}
+/* Página aberta (aria-pressed) e popover aberto (aria-expanded) são o mesmo estado à vista: "é daqui que vem o
+   que está na tela". O atributo é o canal acessível; a cor acompanha. */
+.iea-trilha__botao[aria-pressed="true"],
+.iea-trilha__botao[aria-expanded="true"] {
+  background: var(--botao-primario-fundo);
+  border-color: var(--botao-primario-borda);
+}
+/* Contagem do plano: o gestor vê que há trechos escolhidos sem abrir a página. O número também está no
+   aria-label do botão — o distintivo não é o único canal (C-9). */
+.iea-trilha__contagem {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 16px;
+  padding: 0 3px;
+  border-radius: 8px;
+  background: var(--botao-primario-borda);
+  color: var(--cor-texto);
+  font-size: 10px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.iea-trilha__contagem[hidden] {
+  display: none;
+}
+
+/* Janelas flutuantes de apoio (JanelaFlutuante.ts): múltiplas convivem sobre o mapa, arrastáveis pelo
+   cabeçalho, com fechar e colapsar; o z é administrado em runtime (clicar traz para frente). O chrome
+   usa .vidro-forte (texto denso) para a leitura permanecer boa sobre qualquer basemap. */
+.iea-janela {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  min-width: 260px;
+  min-height: 160px;
+  overflow: hidden;
+  color: var(--cor-texto);
+  transition:
+    box-shadow 160ms ease,
+    transform 90ms ease;
+}
+.iea-janela[hidden] {
+  display: none;
+}
+.iea-janela[data-arrastando],
+.iea-janela[data-redimensionando] {
+  user-select: none;
+  cursor: grabbing;
+}
+.iea-janela__cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  padding: var(--espaco-2) var(--espaco-3);
+  background: linear-gradient(
+    180deg,
+    var(--superficie-media),
+    var(--superficie-fraca)
+  );
+  border-bottom: 1px solid var(--cor-borda);
+  cursor: grab;
+  flex: none;
+  user-select: none;
+}
+.iea-janela__cab:active {
+  cursor: grabbing;
+}
+.iea-janela__titulo {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cor-texto);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.iea-janela__controles {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.iea-janela__botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--cor-texto-fraco);
+  cursor: pointer;
+  transition:
+    background 120ms ease,
+    color 120ms ease,
+    border-color 120ms ease;
+}
+.iea-janela__botao:hover {
+  background: var(--superficie-media);
+  color: var(--cor-texto);
+  border-color: var(--cor-borda);
+}
+.iea-janela__botao:focus-visible {
+  outline: 2px solid var(--cor-acento);
+  outline-offset: 1px;
+}
+.iea-janela__botao--fechar:hover {
+  background: var(--botao-perigo-fundo);
+  color: var(--cor-texto);
+  border-color: var(--botao-perigo-borda);
+}
+.iea-janela__conteudo {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--espaco-3) var(--espaco-4);
+}
+.iea-janela__conteudo[hidden] {
+  display: none;
+}
+.iea-janela[data-colapsada] {
+  height: auto !important;
+  min-height: 0;
+}
+.iea-janela__resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  background: linear-gradient(
+    135deg,
+    transparent 0 55%,
+    var(--cor-texto-fraco) 55% 60%,
+    transparent 60% 70%,
+    var(--cor-texto-fraco) 70% 75%,
+    transparent 75%
+  );
+  opacity: 0.5;
+}
+.iea-janela__resize:hover {
+  opacity: 1;
+}
+.iea-janela__resize[hidden] {
+  display: none;
+}
+
+/* Camada que hospeda as janelas flutuantes dentro do contêiner do mapa (R-2): absolute, inset: 0,
+   sem captura de ponteiro no vazio — só as próprias janelas recebem clique. Fica ACIMA dos controles
+   do mapa e do selo, mas abaixo da barra superior e do rodapé, para o usuário poder movê-las sobre tudo
+   que mora no mapa (zoom, home, escala) e ainda assim manter a leitura dos selos e da proveniência. */
+.iea-janelas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--z-janelas);
+}
+.iea-janelas > .iea-janela {
+  pointer-events: auto;
+}
+
+/* Painel lateral esquerdo (PainelLateral.ts, Task 6): substituto fixo das janelas flutuantes — sem arrastar,
+   redimensionar ou colapsar, só `hidden`. Largura fixa e ancorado na borda esquerda do mapa, ocupando a altura
+   INTEIRA do mapa (top/bottom simétricos em --espaco-3); usa .vidro-forte como os outros painéis de vidro.
+   Não reserva mais espaço para o grupo de navegação do mapa no topo — em vez disso, são OS CONTROLES que se
+   deslocam para a direita do painel quando ele está aberto (ver a regra `:has()` logo abaixo de
+   .iea-mapa-controles--base). Usa --z-lateral, o mesmo token de .iea-lateral (é um painel lateral como
+   aquele), e fica ABAIXO de --z-mapa-controles e --z-mapa-popover como segunda linha de defesa: mesmo que a
+   geometria algum dia volte a sobrepor, os controles do mapa e os popovers de Camadas/Mapa-base continuam
+   por cima, nunca escondidos atrás deste painel. */
+.iea-painel-esq {
+  position: absolute;
+  left: var(--espaco-3);
+  top: var(--espaco-3);
+  bottom: var(--espaco-3);
+  width: var(--largura-painel-esq);
+  z-index: var(--z-lateral);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--cor-texto);
+  border-radius: var(--raio);
+}
+.iea-painel-esq[hidden] {
+  display: none;
+}
+.iea-painel-esq__cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  padding: var(--espaco-2) var(--espaco-3);
+  background: linear-gradient(
+    180deg,
+    var(--superficie-media),
+    var(--superficie-fraca)
+  );
+  border-bottom: 1px solid var(--cor-borda);
+  flex: none;
+}
+.iea-painel-esq__titulo {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cor-texto);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.iea-painel-esq__botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--cor-texto-fraco);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background 120ms ease,
+    color 120ms ease,
+    border-color 120ms ease;
+}
+.iea-painel-esq__botao:hover {
+  background: var(--botao-perigo-fundo);
+  color: var(--cor-texto);
+  border-color: var(--botao-perigo-borda);
+}
+.iea-painel-esq__botao:focus-visible {
+  outline: 2px solid var(--cor-acento);
+  outline-offset: 1px;
+}
+.iea-painel-esq__corpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--espaco-3) var(--espaco-4);
+}
+
+/* ---- Painéis em HTML custom (D-029) ----
+   Os painéis das janelas flutuantes usam elementos HTML nativos estilizados com os tokens de vidro, no
+   lugar dos componentes Calcite (que davam o visual rústico). Botão, select, slider, aviso, combobox,
+   switch e input vêm de `ui/common/Controles.ts` e tratam suas próprias animações aqui. As regras valem
+   em qualquer lugar que o controle apareça (dentro ou fora de .iea-janela). */
+
+.iea-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--texto-corpo);
+}
+.iea-campo__rotulo {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--cor-texto-fraco);
+}
+
+.iea-janela .botao {
+  font-size: 12px;
+  letter-spacing: 0.01em;
+}
+.iea-janela .botao:disabled,
+.iea-janela .iea-botao:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.iea-select {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--texto-corpo);
+  color: var(--cor-texto);
+  background-color: var(--campo-fundo);
+  border: 1px solid var(--cor-borda);
+  border-radius: 9px;
+  padding: 8px 32px 8px 10px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'><path fill='none' stroke='%23b4c2d6' stroke-width='1.6' d='M1 1l4 4 4-4'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 10px 6px;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+.iea-select:hover {
+  background-color: var(--botao-fundo-hover);
+}
+.iea-select:focus-visible {
+  outline: 2px solid var(--cor-acento);
+  outline-offset: 2px;
+  border-color: var(--cor-acento);
+}
+.iea-select option {
+  background: var(--superficie-opaca);
+  color: var(--cor-texto);
+}
+
+.iea-input-caixa {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.iea-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: inherit;
+  font-size: var(--texto-corpo);
+  color: var(--cor-texto);
+  background: var(--campo-fundo);
+  border: 1px solid var(--cor-borda);
+  border-radius: 9px;
+  padding: 8px 10px;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+.iea-input::placeholder {
+  color: var(--cor-texto-fraco);
+}
+.iea-input:focus-visible {
+  outline: 2px solid var(--cor-acento);
+  outline-offset: 2px;
+  border-color: var(--cor-acento);
+}
+.iea-input-caixa__limpar {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cor-texto-fraco);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.iea-input-caixa__limpar:hover {
+  color: var(--cor-texto);
+  background: var(--superficie-media);
+}
+
+.iea-slider-caixa {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.iea-slider-caixa__cab {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.iea-slider-caixa__rotulo {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--cor-texto-fraco);
+}
+.iea-slider-caixa__valor {
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--cor-texto);
+}
+.iea-slider {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 24px;
+  background: transparent;
+  cursor: pointer;
+}
+.iea-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  background: var(--superficie-forte);
+  border-radius: 999px;
+  border: 1px solid var(--cor-borda);
+}
+.iea-slider::-moz-range-track {
+  height: 6px;
+  background: var(--superficie-forte);
+  border-radius: 999px;
+  border: 1px solid var(--cor-borda);
+}
+.iea-slider::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  background: var(--cor-acento);
+  border: 2px solid var(--superficie-opaca);
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  cursor: grab;
+}
+.iea-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  background: var(--cor-acento);
+  border: 2px solid var(--superficie-opaca);
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  cursor: grab;
+}
+.iea-slider:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.iea-slider:focus-visible {
+  outline: 2px solid var(--cor-acento);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.iea-slider-faixa {
+  position: relative;
+  height: 24px;
+}
+.iea-slider-faixa__trilho {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 6px;
+  background: var(--superficie-forte);
+  border: 1px solid var(--cor-borda);
+  border-radius: 999px;
+}
+.iea-slider-faixa__preench {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--cor-acento);
+  border-radius: 999px;
+}
+.iea-slider-faixa__input {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  pointer-events: none;
+}
+.iea-slider-faixa__input::-webkit-slider-runnable-track {
+  background: transparent;
+}
+.iea-slider-faixa__input::-moz-range-track {
+  background: transparent;
+}
+.iea-slider-faixa__input::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  background: var(--cor-acento);
+  border: 2px solid var(--superficie-opaca);
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  pointer-events: auto;
+  cursor: grab;
+}
+.iea-slider-faixa__input::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  background: var(--cor-acento);
+  border: 2px solid var(--superficie-opaca);
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.iea-aviso {
+  display: none;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid var(--cor-borda);
+  border-left-width: 4px;
+  border-radius: 10px;
+  background: var(--superficie-media);
+  color: var(--cor-texto);
+  font-size: var(--texto-corpo);
+  line-height: 1.4;
+}
+.iea-aviso[open] {
+  display: flex;
+}
+.iea-aviso--info {
+  border-left-color: var(--cor-acento);
+}
+.iea-aviso--aviso {
+  border-left-color: var(--cor-atencao);
+}
+.iea-aviso--alerta {
+  border-left-color: var(--cor-critica);
+}
+.iea-aviso--destaque {
+  border-left-color: var(--cor-institucional);
+}
+.iea-aviso__corpo {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.iea-aviso__titulo {
+  font-weight: 700;
+  font-size: 12px;
+}
+.iea-aviso__fechar {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cor-texto-fraco);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.iea-aviso__fechar:hover {
+  background: var(--superficie-forte);
+  color: var(--cor-texto);
+}
+
+.iea-tooltip {
+  position: absolute;
+  z-index: var(--z-dica);
+  max-width: 280px;
+  padding: 8px 12px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--cor-texto);
+  pointer-events: none;
+}
+.iea-tooltip[hidden] {
+  display: none;
+}
+
+.iea-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: var(--texto-corpo);
+  color: var(--cor-texto);
+}
+.iea-switch__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.iea-switch__visual {
+  position: relative;
+  display: inline-block;
+  width: 34px;
+  height: 20px;
+  background: var(--superficie-forte);
+  border: 1px solid var(--cor-borda);
+  border-radius: 999px;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease;
+}
+.iea-switch__visual::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 14px;
+  height: 14px;
+  background: var(--cor-texto);
+  border-radius: 50%;
+  transition:
+    transform 140ms ease,
+    background 140ms ease;
+}
+.iea-switch__input:checked + .iea-switch__visual {
+  background: var(--botao-primario-fundo);
+  border-color: var(--botao-primario-borda);
+}
+.iea-switch__input:checked + .iea-switch__visual::after {
+  background: var(--cor-acento);
+  transform: translateX(14px);
+}
+.iea-switch__input:focus-visible + .iea-switch__visual {
+  outline: 2px solid var(--cor-acento);
+  outline-offset: 2px;
+}
+
+.iea-combo {
+  position: relative;
+  display: block;
+}
+.iea-combo__caixa {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  background: var(--campo-fundo);
+  border: 1px solid var(--cor-borda);
+  border-radius: 9px;
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: var(--texto-corpo);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    background 140ms ease;
+}
+.iea-combo__caixa:hover {
+  background: var(--botao-fundo-hover);
+}
+.iea-combo__caixa:focus-visible {
+  outline: 2px solid var(--cor-acento);
+  outline-offset: 2px;
+}
+.iea-combo__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.iea-combo__placeholder {
+  flex: 1 1 auto;
+  color: var(--cor-texto-fraco);
+}
+.iea-combo__placeholder[hidden] {
+  display: none;
+}
+.iea-combo__seta {
+  flex: none;
+  color: var(--cor-texto-fraco);
+}
+.iea-combo__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 2px 8px;
+  background: var(--botao-primario-fundo);
+  border: 1px solid var(--botao-primario-borda);
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--cor-texto);
+}
+.iea-combo__chip-x {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cor-texto);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.iea-combo__chip-x:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+.iea-combo__lista {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: var(--z-mapa-popover);
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 4px;
+  background: var(--superficie-opaca);
+  border: 1px solid var(--cor-borda);
+  border-radius: 10px;
+  box-shadow: 0 10px 32px var(--vidro-forte-sombra);
+}
+.iea-combo__item {
+  padding: 7px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--cor-texto);
+  font-size: var(--texto-corpo);
+}
+.iea-combo__item:hover {
+  background: var(--botao-fundo-hover);
+}
+.iea-combo__item--selecionado {
+  background: var(--botao-primario-fundo);
+}
+.iea-combo__item--selecionado::before {
+  content: "✓ ";
+  color: var(--cor-link);
+  font-weight: 700;
+}
+
+/* Faixa inferior de trabalho (§6.1): LINHA DA GRADE. Sem position absolute/fixed e sem flutuar — a altura que
+   ela ocupa sai do mapa. `overflow: hidden` faz da altura um teto: o detalhe rola no corpo, nunca empurra o mapa. */
+.iea-faixa {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: var(--iea-faixa-aba-altura);
+  overflow: hidden;
+  border-radius: 0;
+  border-width: 1px 0 0;
+  color: var(--cor-texto);
+  z-index: var(--z-barra);
+}
+/* A alça: faixa de arrasto de 14 px de ALVO, com a linha visível de 3 px desenhada no ::after. A faixa tem
+   `overflow: hidden`, então o alvo não pode crescer para cima (seria cortado); cresce para dentro, e a aba
+   compensa com `padding-top`, para o alvo não cobrir o botão. Fica abaixo dos 24 px da WCAG 2.5.8 (que é 2.2,
+   além do C-9) — a alternativa completa por teclado está nas setas e em Home/End. `touch-action: none` entrega
+   o gesto ao `pointerdown` em vez de deixar o navegador rolar a página junto. */
+.iea-faixa__alca {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 14px;
+  cursor: row-resize;
+  touch-action: none;
+}
+.iea-faixa__alca::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+}
+.iea-faixa__alca:hover::after,
+.iea-faixa__alca:focus-visible::after {
+  background: var(--cor-acento);
+}
+.iea-faixa__alca:focus-visible {
+  outline: none;
+}
+.iea-faixa__alca[hidden] {
+  display: none;
+}
+.iea-faixa__aba {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  flex: none;
+  box-sizing: border-box;
+  min-height: var(--iea-faixa-aba-altura);
+  padding: 14px var(--espaco-3) 0;
+}
+/* Recolhida não há alça para desviar: a aba volta a centrar o botão nos 40 px. */
+.iea-faixa[data-recolhida] .iea-faixa__aba {
+  padding-top: 0;
+}
+.iea-faixa__alternar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.iea-faixa__corpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 var(--espaco-3) var(--espaco-3);
+}
+.iea-faixa__corpo[hidden] {
+  display: none;
+}
+
+.iea-lateral {
+  position: absolute;
+  top: var(--espaco-3);
+  bottom: var(--espaco-3);
+  z-index: var(--z-lateral);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  min-height: 0;
+  pointer-events: none;
+}
+.iea-lateral > * {
+  pointer-events: auto;
+}
+.iea-lateral--dir {
+  right: var(--espaco-3);
+  width: min(420px, calc(100% - 2 * var(--espaco-3)));
+  pointer-events: auto;
+  gap: 0;
+}
+.iea-lateral--dir[hidden] {
+  display: none;
+}
+.iea-painel-host {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.iea-painel-host[hidden] {
+  display: none;
+}
+.iea-painel-host__cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  padding: var(--espaco-3) var(--espaco-4) 0;
+}
+.iea-painel-host__cab .titulo-painel {
+  margin: 0;
+}
+.iea-painel-host__fechar {
+  padding: 3px 10px;
+  font-size: 12px;
+}
+/* Só o painel que flutua (direita) rola por dentro. Dentro da faixa quem rola é o corpo da faixa, UM contêiner
+   de rolagem por superfície: duas barras aninhadas foi queixa explícita do parceiro. */
+.iea-lateral .iea-painel-host .iea-painel-conteudo {
+  overflow: auto;
+}
+.iea-faixa .iea-painel-host__cab {
+  padding: var(--espaco-2) 0 var(--espaco-1);
+}
+/* O ranking é a única página com contêiner de rolagem próprio (a lista virtualizada mede a altura visível).
+   Para que esse contêiner receba altura em vez de empurrar o corpo da faixa, o host dele — e só o dele — se
+   limita ao corpo e reparte a altura por flex. As outras seis páginas continuam crescendo e rolando no corpo,
+   que é o comportamento desenhado. */
+.iea-faixa .iea-painel-host:has(> .iea-painel-conteudo--ranking) {
+  height: 100%;
+}
+/* A cadeia flex precisa ser contínua até a área: basta UM elo não-flex no meio para `flex: 1` na lista virar
+   letra morta e ela voltar a crescer com o conteúdo. Entre o conteúdo e a área existe `.iea-ranking`, e foi
+   exatamente aí que a primeira tentativa de conserto quebrou — o host ficava limitado a 268 px e a área ia a
+   682, transbordando a faixa. `min-height: 0` em cada elo é o que impede o mínimo de conteúdo automático do
+   flex de inflar a coluna. Os elos vão em regras separadas, uma por seletor, porque o teste procura cada um
+   pelo nome. */
+.iea-faixa .iea-painel-conteudo--ranking {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+.iea-faixa .iea-painel-conteudo--ranking > .iea-ranking {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+.iea-shell[data-modo="folhas"] .iea-lateral--dir {
+  width: calc(100% - 2 * var(--espaco-3));
+}
+
+.iea-mapa[data-zona-baixo] .iea-assistente-fab {
+  bottom: calc(var(--espaco-3) + var(--ocupa-baixo));
+}
+
+/* Persona (2026-11-10): o cartão do popover do usuário e o avatar que o botão da barra mostra no lugar do
+   boneco genérico. O avatar é redondo e decorativo; quem nomeia a pessoa é o texto ao lado dele. */
+.iea-avatar {
+  display: block;
+  flex: none;
+  border-radius: 50%;
+}
+.iea-topo__botao--avatar {
+  padding: 2px;
+}
+.iea-persona {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding-bottom: var(--espaco-2);
+  margin-bottom: var(--espaco-2);
+  border-bottom: 1px solid var(--cor-borda);
+}
+.iea-persona__dados {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+.iea-persona__nome {
+  font-size: 14px;
+  line-height: 1.2;
+}
+.iea-persona__cargo,
+.iea-persona__lotacao {
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--cor-texto-fraco);
+}
+
+/* ------------------------------------------------------------------------------------------------------
+   Obras de perenização (2026-11-21). A lista do que priorizar, com o efeito de cada obra e do conjunto.
+   Cada linha é UM botão de largura cheia (selecionar + destacar + aproximar): o alvo de clique é a linha toda,
+   não um "Ver" pequeno no canto. Estados por borda E fundo — nada depende só de cor (C-9).
+   ------------------------------------------------------------------------------------------------------ */
+.iea-obras {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  font-size: var(--texto-corpo);
+  line-height: var(--texto-corpo-linha);
+}
+.iea-obras [hidden] {
+  display: none;
+}
+.iea-obras__explicacao {
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: 10px;
+}
+.iea-obras__explicacao summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.iea-obras__explicacao summary:focus-visible {
+  outline: 2px solid var(--cor-acento);
+  outline-offset: 2px;
+}
+.iea-obras__explicacao p {
+  margin: var(--espaco-2) 0 0;
+  color: var(--cor-texto-fraco);
+}
+
+/* Controle segmentado: duas opções, uma sempre ativa. */
+.iea-segmentado {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  border: 1px solid var(--cor-borda);
+  border-radius: 10px;
+}
+.iea-segmentado__botao {
+  border: 0;
+  border-radius: 0;
+  padding: var(--espaco-2) var(--espaco-3);
+  background: transparent;
+  font-size: var(--texto-corpo);
+}
+.iea-segmentado__botao + .iea-segmentado__botao {
+  border-left: 1px solid var(--cor-borda);
+}
+.iea-segmentado__botao[aria-pressed="true"] {
+  background: var(--botao-primario-fundo);
+  box-shadow: inset 0 -2px 0 var(--cor-acento);
+  font-weight: 600;
+}
+
+.iea-obras__controles-plano,
+.iea-obras__controles-ranking {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+}
+
+/* Cartões de resumo: os números que o bloco existe para mostrar. */
+.iea-obras__resumo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: var(--espaco-2);
+}
+.iea-obras__cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: 10px;
+}
+.iea-obras__cartao-rotulo,
+.iea-obras__cartao-detalhe {
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+  color: var(--cor-texto-fraco);
+}
+.iea-obras__cartao-valor {
+  font-size: var(--texto-destaque);
+  line-height: var(--texto-destaque-linha);
+}
+.iea-obras__nota,
+.iea-obras__estado {
+  margin: 0;
+  color: var(--cor-texto-fraco);
+}
+.iea-obras__estado:empty {
+  display: none;
+}
+
+.iea-obras__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.iea-obra__corpo {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--espaco-2) var(--espaco-3);
+  border-radius: 10px;
+  text-align: left;
+}
+.iea-obra__corpo[aria-pressed="true"] {
+  background: var(--botao-primario-fundo);
+  border-color: var(--botao-primario-borda);
+  box-shadow: inset 3px 0 0 var(--cor-acento);
+}
+.iea-obra__topo {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+.iea-obra__pos {
+  display: inline-flex;
+  min-width: 24px;
+  height: 24px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--cor-borda);
+  border-radius: 50%;
+  font-size: var(--texto-rotulo);
+  font-weight: 700;
+}
+.iea-obra__titulo {
+  min-width: 0;
+  flex: 1;
+  font-weight: 600;
+}
+.iea-obra__classe {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--texto-rotulo);
+  color: var(--cor-texto-fraco);
+}
+.iea-obra__marca {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.iea-obra__metricas {
+  font-weight: 600;
+}
+.iea-obra__intervencao,
+.iea-obra__acumulado {
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+  color: var(--cor-texto-fraco);
+}
+
+/* A calibração em uso: a ordem das obras depende dos pesos, e a faixa diz quais e leva até eles. */
+.iea-obras__calibracao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+  padding: var(--espaco-2) var(--espaco-3);
+  border-left: 3px solid var(--cor-acento);
+  border-radius: 0 6px 6px 0;
+  background: var(--superficie-fraca);
+}
+.iea-obras__calibracao-texto {
+  flex: 1 1 14rem;
+  margin: 0;
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+  color: var(--cor-texto-fraco);
+}
+
+/* Botões de ação: lado a lado, com respiro entre eles — e entre eles e o aviso de estado. */
+.iea-obras__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.iea-selo {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border: 2px solid var(--iea-selo-borda);
+  border-radius: 4px;
+  background: var(--iea-selo-fundo);
+  color: var(--iea-selo-texto);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  /* Sem interação: o selo não recebe foco nem cliques e não pode ser dispensado. */
+  user-select: none;
+}
+
+iea-vintage-chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--iea-chip-borda);
+  border-radius: 999px;
+  background: var(--iea-chip-fundo);
+  color: var(--iea-chip-texto);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Ficha de proveniência */
+.iea-painel-conteudo {
+  padding: 12px 16px;
+  color: var(--iea-texto);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.iea-ficha h3 {
+  margin: 20px 0 6px;
+  font-size: 15px;
+}
+.iea-ficha ul {
+  margin: 0;
+  padding-left: 20px;
+}
+.iea-ficha li {
+  margin-bottom: 8px;
+}
+.iea-tabela-rolagem {
+  margin: 12px 0;
+  overflow-x: auto;
+  border: 1px solid var(--iea-borda);
+}
+.iea-tabela {
+  width: 100%;
+  min-width: 0;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.iea-tabela caption {
+  padding: 8px;
+  text-align: left;
+  font-weight: 700;
+}
+.iea-tabela th,
+.iea-tabela td {
+  padding: 6px 8px;
+  border-top: 1px solid var(--iea-borda);
+  text-align: left;
+  vertical-align: top;
+}
+.iea-tabela thead th {
+  background: var(--iea-chip-fundo);
+  color: var(--iea-chip-texto);
+}
+.iea-aviso {
+  margin: 4px 0 0;
+  color: var(--iea-aviso-texto);
+  font-weight: 600;
+}
+
+:focus-visible {
+  outline: 2px solid var(--iea-chip-borda);
+  outline-offset: 2px;
+}
+
+/* Calibração de pesos (refeita em 2026-11-21): perfis com frase, critérios em linguagem comum, e o efeito — do que a
+   nota é feita, por que o 1º é o 1º, trechos por classe — à direita; o ranking vai para a grade de baixo. */
+.iea-pesos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  color: var(--iea-texto);
+  font-size: var(--texto-corpo);
+  line-height: var(--texto-corpo-linha);
+}
+.iea-pesos [hidden] {
+  display: none;
+}
+.iea-pesos__intro,
+.iea-pesos__perfil-atual,
+.iea-pesos__nota {
+  margin: 0;
+  color: var(--cor-texto-fraco);
+}
+.iea-pesos__perfil-atual,
+.iea-pesos__nota {
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+}
+.iea-pesos__subtitulo {
+  margin: var(--espaco-2) 0 0;
+  font-size: var(--texto-corpo);
+  line-height: var(--texto-corpo-linha);
+  font-weight: 600;
+}
+
+/* Perfis: quatro cartões-botão, o marcado por fundo E traço à esquerda E peso do nome (C-9). */
+.iea-pesos__perfis {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espaco-2);
+}
+.iea-pesos__perfil {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.iea-pesos__perfil:hover {
+  background: var(--superficie-fraca);
+}
+.iea-pesos__perfil:focus-visible {
+  outline: 2px solid var(--cor-acento);
+  outline-offset: 2px;
+}
+.iea-pesos__perfil[aria-pressed="true"] {
+  background: var(--botao-primario-fundo);
+  border-color: var(--botao-primario-borda);
+  box-shadow: inset 3px 0 0 var(--cor-acento);
+}
+.iea-pesos__perfil-nome {
+  font-weight: 600;
+}
+.iea-pesos__perfil[aria-pressed="true"] .iea-pesos__perfil-nome {
+  font-weight: 700;
+}
+.iea-pesos__perfil-frase {
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+  color: var(--cor-texto-fraco);
+}
+
+/* Critérios: título, palavra e fatia, a régua com as pontas escritas e a frase do efeito. */
+.iea-pesos__fatores {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+}
+.iea-fator {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: var(--espaco-2);
+  border-bottom: 1px solid var(--cor-borda);
+}
+/* A pergunta ocupa a linha toda; a palavra e a fatia vão para a de baixo, à direita, junto do botão da regra. */
+.iea-fator .iea-slider-caixa__cab {
+  flex-wrap: wrap;
+}
+.iea-fator .iea-slider-caixa__rotulo {
+  flex: 1 0 100%;
+  font-size: var(--texto-corpo);
+  line-height: var(--texto-corpo-linha);
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.iea-fator__nome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--cor-texto-fraco);
+}
+.iea-fator .iea-slider-caixa__valor {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.iea-fator__escala {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--cor-texto-fraco);
+}
+.iea-fator__frase {
+  margin: 0;
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+  color: var(--cor-texto-fraco);
+}
+.iea-pesos__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+.iea-botao-info {
+  margin-left: auto;
+  padding: 0 6px;
+  background: transparent;
+  border: 0;
+  color: var(--cor-link);
+  font-size: 14px;
+  line-height: 1;
+  cursor: help;
+}
+.iea-botao-info:hover,
+.iea-botao-info:focus-visible {
+  color: var(--cor-texto);
+  outline: none;
+}
+
+/* Cor de cada critério: a barra de composição, a amostra da legenda e as barras do 1º colocado. */
+.iea-pesos__parte--F1 {
+  background: var(--iea-fator-f1);
+}
+.iea-pesos__parte--F2 {
+  background: var(--iea-fator-f2);
+}
+.iea-pesos__parte--F3 {
+  background: var(--iea-fator-f3);
+}
+.iea-pesos__parte--F4 {
+  background: var(--iea-fator-f4);
+}
+.iea-pesos__parte--F5 {
+  background: var(--iea-fator-f5);
+}
+.iea-pesos__parte--F6 {
+  background: var(--iea-fator-f6);
+}
+
+.iea-pesos__composicao {
+  display: flex;
+  height: 14px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: var(--superficie-fraca);
+}
+.iea-pesos__composicao .iea-pesos__parte {
+  height: 100%;
+  transition: width 160ms ease-out;
+}
+/* Um fio entre as fatias: duas cores vizinhas parecidas não se fundem numa só. */
+.iea-pesos__composicao .iea-pesos__parte + .iea-pesos__parte {
+  box-shadow: inset 1px 0 0 var(--vidro-forte-fundo-1, var(--vidro-fallback));
+}
+.iea-pesos__legenda {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+}
+.iea-pesos__legenda-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.iea-pesos__legenda-item[data-zero="true"] {
+  color: var(--cor-texto-fraco);
+  text-decoration: line-through;
+}
+.iea-pesos__amostra {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 2px;
+}
+.iea-pesos__legenda-pct {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* Por que o 1º é o 1º: a frase e, abaixo, os pontos de cada critério em barras proporcionais à nota. */
+.iea-pesos__lider {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: 10px;
+}
+.iea-pesos__lider-topo,
+.iea-pesos__lider-frase {
+  margin: 0;
+}
+.iea-pesos__lider-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+}
+.iea-pesos__lider-barras {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+}
+.iea-pesos__lider-barra {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr 2rem;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+.iea-pesos__lider-trilho {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--superficie-fraca);
+}
+.iea-pesos__lider-valor {
+  display: block;
+  height: 100%;
+}
+.iea-pesos__lider-pts {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* Trechos por classe: quatro cartões, a classe sempre escrita ao lado da cor (C-9). */
+.iea-pesos__contadores {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+.iea-pesos__classes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espaco-2);
+}
+.iea-pesos__classe {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: 10px;
+}
+.iea-pesos__classe-rotulo,
+.iea-pesos__classe-detalhe {
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+  color: var(--cor-texto-fraco);
+}
+.iea-pesos__classe-rotulo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.iea-pesos__classe-valor {
+  font-size: var(--texto-destaque);
+  line-height: var(--texto-destaque-linha);
+  font-variant-numeric: tabular-nums;
+}
+.iea-pesos__classe-detalhe:empty {
+  display: none;
+}
+.iea-pesos__marca {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  flex: none;
+  margin-right: 6px;
+  border-radius: 2px;
+  vertical-align: baseline;
+}
+.iea-pesos__classe-rotulo .iea-pesos__marca {
+  margin-right: 0;
+}
+.iea-pesos__onde-age {
+  padding: var(--espaco-2) var(--espaco-3);
+  border-left: 3px solid var(--cor-acento);
+  border-radius: 0 6px 6px 0;
+  background: var(--superficie-fraca);
+}
+
+/* Variação na grade: a seta é o sinal; a cor só reforça (C-9). */
+.iea-grade__tabela td[data-sentido="subiu"] {
+  color: var(--iea-apt-apta);
+  font-weight: 600;
+}
+.iea-grade__tabela td[data-sentido="desceu"] {
+  color: var(--iea-interd-isolada);
+  font-weight: 600;
+}
+
+/* Texto só para leitor de tela (a regra de normalização também está no tooltip). */
+.iea-sr-somente {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Cartão da rota ancorado ao trecho (Task 7). Vidro forte: é texto denso. Fica em --z-mapa-cartao, ABAIXO do selo (C-1):
+   por isso a posição (left/top, de ancora.ts) reserva a faixa do selo na base e o cartão nunca ocupa ali. */
+/* Doca fixa à direita do mapa (2026-11-10). Não persegue mais o trecho: `left`/`top` saíram do JavaScript e a
+   posição é esta, sempre a mesma, para a ficha estar onde o olho já a procura. A altura máxima continua vindo
+   do script (`reposicionar`), que é quem sabe quanto do mapa está livre. */
+.iea-rota-cartao {
+  position: absolute;
+  top: var(--espaco-3);
+  /* Sai da frente da zona de resultados quando ela está aberta (--ocupa-dir é 0 sem ela). Revisão final. */
+  right: calc(var(--espaco-3) + var(--ocupa-dir));
+  z-index: var(--z-mapa-cartao);
+  box-sizing: border-box;
+  width: min(380px, calc(100% - 24px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* a barra de título fica parada; quem rola é o corpo */
+  padding: 0;
+  color: var(--cor-texto);
+  font-size: 13px;
+  line-height: 1.4;
+}
+/* Barra de título de verdade, como a do painel lateral: faixa própria, separada do corpo por uma borda, com o
+   título à esquerda e o × à direita. Antes o título era só um `h2` solto no topo do conteúdo, sem moldura — é a
+   "falta de title bar" relatada. */
+.iea-rota-cartao > .iea-rota-corpo {
+  min-height: 0;
+  overflow: auto;
+  padding: var(--espaco-4);
+}
+/* Com a tabela aberta embaixo, os créditos ocupam o alto da mesma coluna: a ficha ancora logo ACIMA da tabela, e a
+   altura dela (RotaCard, `reposicionar`) desconta os créditos em cima e a tabela embaixo. */
+.iea-mapa[data-zona-baixo] .iea-rota-cartao {
+  top: auto;
+  /* Acima da tabela e da faixa de controles da base (botões de 40 px): ali moram a escala, as coordenadas e o botão
+     do assistente, que a ficha cobria quando encostava na tabela. */
+  bottom: calc(var(--espaco-3) * 2 + var(--ocupa-baixo) + 40px);
+}
+.iea-rota-cartao[hidden] {
+  display: none;
+}
+.iea-rota-cartao:focus-visible,
+.iea-rota-cartao h2:focus-visible {
+  outline: 2px solid var(--cor-acento);
+  outline-offset: 2px;
+}
+.iea-rota__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  box-sizing: border-box;
+  padding: var(--espaco-2) var(--espaco-3);
+  border-bottom: 1px solid var(--cor-borda);
+  background: var(--botao-fundo);
+}
+.iea-rota__topo h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.iea-rota__fechar {
+  flex: none;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  font-size: 18px;
+  line-height: 1;
+}
+.iea-recolhivel__botao {
+  width: 100%;
+  text-align: left;
+}
+.iea-recolhivel__painel {
+  margin-top: var(--espaco-2);
+}
+.iea-rota-cartao .iea-tabela {
+  font-size: 12px;
+}
+.iea-rota-cartao .iea-campos {
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+.iea-rota-cartao .iea-campos dd {
+  margin-bottom: var(--espaco-2);
+}
+
+/* Ficha da rota (Task 19). Nada depende só de cor: barras têm rótulo em pontos, classe tem nome. */
+.iea-rota {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.iea-rota h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.iea-rota h3 {
+  margin: 10px 0 2px;
+  font-size: 14px;
+}
+.iea-rota__nota {
+  margin: 4px 0 0;
+}
+.iea-rota__score {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+}
+.iea-rota__marca {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+}
+.iea-sintese {
+  margin: 0;
+  font-weight: 600;
+}
+.iea-copia-aviso {
+  margin: 0;
+  padding: 6px 8px;
+  border-left: 4px solid var(--iea-aviso-texto);
+  color: var(--iea-aviso-texto);
+  font-weight: 600;
+}
+.iea-barras {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+.iea-barras li {
+  display: grid;
+  grid-template-columns: minmax(0, 11em) 1fr 4.5em;
+  align-items: center;
+  gap: 8px;
+}
+.iea-barra__trilho {
+  display: block;
+  height: 12px;
+  background: var(--iea-chip-fundo);
+  border: 1px solid var(--iea-borda);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.iea-barra__preench {
+  display: block;
+  height: 100%;
+  background: var(--iea-chip-borda);
+}
+.iea-barra__valor,
+.iea-num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  font-weight: 700;
+}
+.iea-decomposicao tfoot th,
+.iea-decomposicao tfoot td {
+  border-top: 2px solid var(--iea-texto);
+  font-weight: 700;
+}
+.iea-campos {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 13px;
+}
+.iea-campos dt {
+  color: var(--iea-texto-suave);
+}
+.iea-campos dd {
+  margin: 0;
+}
+.iea-upas__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.iea-upas__status,
+.iea-rota__estado {
+  margin: 0;
+  font-size: 13px;
+}
+.iea-upas__pager,
+.iea-rota__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.iea-botao,
+.iea-upa {
+  padding: 5px 10px;
+  border: 1px solid var(--iea-chip-borda);
+  border-radius: 4px;
+  background: var(--iea-superficie);
+  color: var(--iea-texto);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.iea-botao:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.iea-upa {
+  width: 100%;
+  text-align: left;
+}
+.iea-upa[aria-pressed="true"] {
+  background: var(--iea-chip-fundo);
+  color: var(--iea-chip-texto);
+  font-weight: 700;
+  border-width: 2px;
+}
+
+/* Ranking de trechos (Task 20). A classe é sempre dita em texto; a borda colorida é reforço (C-9). */
+.iea-ranking {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--iea-texto);
+}
+.iea-ranking__filtros {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.iea-ranking__contador {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.iea-ranking__vazio {
+  margin: 0;
+}
+.iea-ranking__area {
+  /* A lista é virtualizada e PRECISA do seu próprio contêiner de rolagem: ela mede a altura visível para saber
+     quantas linhas desenhar. O teto em px (MAX_LINHAS) continua vindo inline do RankingPanel.
+     O que ela NÃO pode ter é altura declarada contra uma referência externa. Já esteve em `100vh - 440px`
+     (460 px medidos dentro de um corpo de faixa de 280) e depois em `calc(--iea-faixa-altura - 200px)` — e essa
+     constante errava, porque o cromo acima da lista mede 350 px, não 200 — a soma está em D-024, e este número
+     já apareceu errado três vezes nesta base, então não o reescreva aqui de cabeça. Pior que o erro: como a área crescia
+     1:1 com a faixa, o excedente NUNCA zerava, em altura nenhuma, e na altura padrão não aparecia uma linha
+     sequer. Agora a altura é HERDADA: o host se limita ao corpo da faixa (regra abaixo) e a área fica com o que
+     sobra. Sem constante para errar. */
+  flex: 1 1 auto;
+  min-height: 120px;
+  overflow-y: auto;
+  border: 1px solid var(--iea-borda);
+  border-radius: 4px;
+}
+.iea-ranking__trilho {
+  position: relative;
+}
+.iea-linha {
+  position: absolute;
+  left: 0;
+  right: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--iea-borda);
+  border-left: 6px solid transparent;
+  background: var(--iea-superficie);
+  font-size: 12px;
+  cursor: pointer;
+  overflow: hidden;
+}
+.iea-linha:hover {
+  background: var(--iea-chip-fundo);
+}
+.iea-linha__cab {
+  font-size: 13px;
+  font-weight: 700;
+}
+.iea-linha__tit,
+.iea-linha__meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.iea-linha__meta {
+  color: var(--iea-texto-suave);
+}
+.iea-linha--selecionada {
+  background: var(--iea-chip-fundo);
+  outline: 2px solid var(--iea-chip-borda);
+  outline-offset: -2px;
+}
+.iea-ranking__area:focus-visible .iea-linha--ativa {
+  outline: 2px dashed var(--iea-texto);
+  outline-offset: -4px;
+}
+
+/* Plano de perenização (Task 21). */
+.iea-plano {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--iea-texto);
+}
+.iea-plano__conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.iea-plano__vazio,
+.iea-plano__nota,
+.iea-plano__estado {
+  margin: 0;
+  font-size: 13px;
+}
+.iea-plano__resumo dd {
+  font-weight: 700;
+}
+.iea-plano__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.iea-plano__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 4px 0;
+  border-top: 1px solid var(--iea-borda);
+  font-size: 13px;
+}
+.iea-plano__texto {
+  flex: 1 1 12em;
+}
+.iea-plano__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+.iea-plano__estado:empty {
+  display: none;
+}
+.iea-plano__marca,
+.iea-ranking__marca {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  flex: none;
+  margin-right: 6px;
+  border-radius: 2px;
+  vertical-align: baseline;
+}
+
+/* Ranking nas três zonas: à direita, o contador e os trechos por classe; embaixo, linhas de UMA linha (36 px,
+   ALTURA_LINHA_ZONA_PX), as três informações lado a lado, sob um cabeçalho que diz o que cada coluna traz. */
+.iea-ranking__nota {
+  margin: 0;
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+  color: var(--cor-texto-fraco);
+}
+.iea-ranking__resumo {
+  gap: var(--espaco-3);
+}
+.iea-ranking__resumo > .iea-botao,
+.iea-ranking__resumo > .iea-chip-vintage {
+  align-self: flex-start;
+}
+.iea-ranking__classes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espaco-2);
+}
+.iea-ranking__classe {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: 10px;
+}
+.iea-ranking__classe-rotulo,
+.iea-ranking__classe-detalhe {
+  display: flex;
+  align-items: center;
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+  color: var(--cor-texto-fraco);
+}
+.iea-ranking__classe-valor {
+  font-size: var(--texto-destaque);
+  line-height: var(--texto-destaque-linha);
+  font-variant-numeric: tabular-nums;
+}
+.iea-ranking__cabecalho {
+  display: none;
+}
+.iea-ranking__lista:has(.iea-ranking__area--zona) .iea-ranking__cabecalho {
+  display: flex;
+  gap: var(--espaco-3);
+  padding: var(--espaco-1) var(--espaco-3) var(--espaco-1) calc(var(--espaco-3) + 6px);
+  border-bottom: 1px solid var(--cor-borda);
+  font-size: var(--texto-rotulo);
+  font-weight: 600;
+  color: var(--cor-texto-fraco);
+}
+.iea-ranking__lista:has(.iea-ranking__area--zona) .iea-ranking__cabecalho > span:nth-child(1),
+.iea-ranking__area--zona .iea-linha__cab {
+  flex: 0 0 13rem;
+}
+.iea-ranking__lista:has(.iea-ranking__area--zona) .iea-ranking__cabecalho > span:nth-child(2),
+.iea-ranking__area--zona .iea-linha__tit {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.iea-ranking__lista:has(.iea-ranking__area--zona) .iea-ranking__cabecalho > span:nth-child(3),
+.iea-ranking__area--zona .iea-linha__meta {
+  flex: 0 0 17rem;
+  text-align: right;
+}
+.iea-ranking__area--zona {
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+}
+/* Tablet (modo folhas): a lista desce para uma seção do painel, onde nada a limita. Sem teto, a área crescia até a
+   altura do trilho inteiro (1.003.068 px, medido na revisão final) e a virtualização desenhava 14 linhas num vão. E
+   em 430 px as três colunas não cabem: a de atendimento sai (está na ficha do trecho). */
+.iea-painel-esq__secao .iea-ranking__area--zona {
+  max-height: min(60vh, 520px);
+  border: 1px solid var(--iea-borda);
+  border-radius: 4px;
+}
+.iea-painel-esq__secao .iea-ranking__area--zona .iea-linha__meta,
+.iea-painel-esq__secao .iea-ranking__cabecalho > span:nth-child(3) {
+  display: none;
+}
+.iea-painel-esq__secao .iea-ranking__area--zona .iea-linha__cab,
+.iea-painel-esq__secao .iea-ranking__cabecalho > span:nth-child(1) {
+  flex: 0 0 11rem;
+}
+.iea-ranking__area--zona .iea-linha {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: 0 var(--espaco-3);
+}
+.iea-ranking__area--zona .iea-linha__cab {
+  font-size: var(--texto-rotulo);
+  white-space: nowrap;
+}
+
+/* Panorama nas três zonas: o índice das figuras à esquerda; na zona da direita, as figuras sem recuo extra
+   (a largura do desenho, LARGURA_FIGURA_ZONA_PX, conta com o recuo do corpo da zona e mais nada). */
+.iea-zona .iea-panorama {
+  padding: 0;
+}
+.iea-panorama__indice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+.iea-panorama__indice-titulo {
+  margin: 0;
+  font-size: var(--texto-corpo);
+  font-weight: 600;
+}
+.iea-panorama__indice-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: figura;
+}
+.iea-panorama__indice-item {
+  width: 100%;
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.iea-panorama__indice-item:hover {
+  background: var(--superficie-fraca);
+}
+.iea-panorama__indice-item:focus-visible {
+  outline: 2px solid var(--cor-acento);
+  outline-offset: 2px;
+}
+
+/* Legenda do mapa do Panorama: a rampa dos hexágonos, na ordem do maior para o menor. */
+.iea-panorama__mapa-legenda {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: var(--espaco-3) 0 0;
+  padding: var(--espaco-2) var(--espaco-3);
+  list-style: none;
+  font-size: 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+}
+.iea-panorama__mapa-legenda li {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+.iea-panorama__mapa-legenda-titulo {
+  font-weight: 600;
+}
+.iea-panorama__amostra {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+/* Parâmetro de cor dos limites das propriedades (painel da direita de Relações e Interdição). */
+.iea-upas-controle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  padding: var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+  font-size: 12px;
+}
+.iea-upas-controle__titulo {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.iea-upas-controle__opcoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.iea-upas-controle__opcoes legend {
+  padding: 0;
+  margin-bottom: 2px;
+  color: var(--cor-texto-fraco);
+  grid-column: 1 / -1;
+}
+.iea-upas-controle__opcao {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  cursor: pointer;
+}
+.iea-upas-controle__legenda {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.iea-upas-controle__legenda li {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+.iea-upas-controle__amostra {
+  flex: none;
+  width: 18px;
+  height: 12px;
+  border: 1.5px solid;
+  border-radius: 2px;
+}
+.iea-upas-controle__nota {
+  margin: 0;
+  color: var(--cor-texto-fraco);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* Itens das figuras (e dos nomes na tabela) que levam o mapa até o que mostram. A área de acerto dos pontos
+   é maior que o desenho: o traço transparente conta para o clique, e o r de 3,5 px sozinho era pequeno demais. */
+.iea-panorama__alvo {
+  cursor: pointer;
+  pointer-events: all;
+  transition: opacity 0.15s;
+}
+circle.iea-panorama__alvo {
+  stroke: transparent;
+  stroke-width: 14px;
+}
+.iea-panorama__alvo:hover {
+  filter: brightness(1.25);
+}
+.iea-panorama__alvo:focus-visible {
+  outline: 2px solid var(--cor-acento);
+  outline-offset: 1px;
+}
+.iea-panorama__alvo[data-ativo="false"] {
+  opacity: 0.4;
+}
+.iea-panorama__alvo[data-ativo="true"] {
+  stroke: var(--cor-texto);
+  stroke-width: 2px;
+}
+button.iea-grade__acao {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  text-align: left;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+button.iea-grade__acao[data-ativo="true"] {
+  color: var(--cor-acento);
+  text-decoration-style: solid;
+}
+button.iea-grade__acao:focus-visible {
+  outline: 2px solid var(--cor-acento);
+  outline-offset: 2px;
+}
+
+/* Escoamento por cadeia (Task 23). */
+.iea-cadeias {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--iea-texto);
+}
+.iea-cadeias__nota,
+.iea-cadeias__estado,
+.iea-cadeias__legenda {
+  margin: 0;
+  font-size: 12px;
+  color: var(--iea-texto-suave);
+}
+.iea-cadeias__vivo {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.iea-cadeias__resumo dd {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.iea-cadeias .iea-chip-vintage {
+  align-self: flex-start;
+  max-width: 100%;
+  white-space: normal;
+}
+.iea-cadeias__bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.iea-cadeias__subtitulo {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+.iea-cadeias__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.iea-cadeias__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 4px 0;
+  border-top: 1px solid var(--iea-borda);
+  font-size: 12px;
+}
+.iea-cadeias__texto {
+  flex: 1 1 12em;
+}
+/* Mesmas formas do mapa: losango magenta e círculo numerado (forma, não só cor). */
+.iea-cadeias__marca-upa {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: #d81b60;
+  border: 1px solid #fff;
+  outline: 1px solid var(--iea-borda);
+  transform: rotate(45deg);
+}
+.iea-cadeias__marca-seq {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #0d47a1;
+  border-radius: 50%;
+  background: #fff;
+  color: #0d47a1;
+  font-size: 9px;
+  font-weight: 700;
+}
+.iea-cadeias__rolagem {
+  overflow-x: auto;
+}
+.iea-cadeias__tabela {
+  border-collapse: collapse;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.iea-cadeias__tabela caption {
+  padding-bottom: 4px;
+  font-size: 11px;
+  text-align: left;
+  white-space: normal;
+  color: var(--iea-texto-suave);
+}
+.iea-cadeias__tabela th,
+.iea-cadeias__tabela td {
+  padding: 2px 6px;
+  border-top: 1px solid var(--iea-borda);
+  text-align: right;
+}
+.iea-cadeias__tabela th:first-child {
+  text-align: left;
+}
+.iea-cadeias__col-ativa {
+  font-weight: 700;
+  background: var(--iea-chip-fundo);
+}
+.iea-cadeias__bloco--destaque {
+  padding: 8px;
+  border-left: 4px solid #0d47a1;
+  background: var(--iea-chip-fundo);
+}
+.iea-cadeias__bloco--secundario {
+  font-size: 11px;
+  opacity: 0.9;
+}
+
+/* Nas três zonas, a matriz município × cadeia vem logo abaixo das não atendidas, na mesma rolagem; a comparação
+   entre cadeias mora na zona da direita, que rola inteira, então o cabeçalho dela não precisa prender. */
+.iea-cadeias__tabela-matriz {
+  margin-top: var(--espaco-4);
+}
+.iea-cadeias__tabela-matriz caption,
+.iea-cadeias__comparacao caption {
+  padding: var(--espaco-1) 0;
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+  text-align: left;
+  white-space: normal;
+  color: var(--cor-texto-fraco);
+}
+.iea-cadeias__comparacao thead th {
+  position: static;
+}
+
+/* Linha escolhida numa grade (município, cadeia, cluster): fundo E traço E peso, nunca só cor (C-9). */
+.iea-grade__tabela tbody tr[aria-current="true"] {
+  background: var(--botao-primario-fundo);
+  box-shadow: inset 3px 0 0 var(--cor-acento);
+}
+.iea-grade__tabela tbody tr[aria-current="true"] .iea-grade__ir {
+  font-weight: 700;
+}
+
+/* Clusters de porte (refeito em 2026-11-21: antes não tinha estilo nenhum). */
+.iea-clusters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  color: var(--iea-texto);
+  font-size: var(--texto-corpo);
+  line-height: var(--texto-corpo-linha);
+}
+.iea-clusters__nota,
+.iea-clusters__estado {
+  margin: 0;
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+  color: var(--cor-texto-fraco);
+}
+.iea-clusters__estado:empty {
+  display: none;
+}
+.iea-clusters .iea-chip-vintage {
+  align-self: flex-start;
+  max-width: 100%;
+  white-space: normal;
+}
+.iea-clusters__alternancia {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  border: 1px solid var(--cor-borda);
+  border-radius: 10px;
+}
+.iea-clusters__opcao {
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.iea-clusters__opcao + .iea-clusters__opcao {
+  border-left: 1px solid var(--cor-borda);
+}
+.iea-clusters__opcao[aria-pressed="true"] {
+  background: var(--botao-primario-fundo);
+  box-shadow: inset 0 -2px 0 var(--cor-acento);
+  font-weight: 600;
+}
+.iea-clusters__opcao:focus-visible {
+  outline: 2px solid var(--cor-acento);
+  outline-offset: -2px;
+}
+.iea-clusters__legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-1) var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+  color: var(--cor-texto-fraco);
+}
+.iea-clusters__resumo {
+  margin: 0;
+  font-weight: 600;
+}
+.iea-clusters__totais {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espaco-2);
+}
+.iea-clusters__cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: 10px;
+}
+.iea-clusters__cartao-rotulo,
+.iea-clusters__cartao-detalhe {
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+  color: var(--cor-texto-fraco);
+}
+.iea-clusters__cartao-valor {
+  font-size: var(--texto-destaque);
+  line-height: var(--texto-destaque-linha);
+  font-variant-numeric: tabular-nums;
+}
+.iea-clusters__ficha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: 10px;
+}
+.iea-clusters__subtitulo {
+  margin: 0;
+  font-size: var(--texto-corpo);
+  font-weight: 600;
+}
+.iea-clusters__cadeias {
+  margin: 0;
+}
+
+/* Acesso: o município de menor cobertura, nomeado em destaque; o título da tabela vai na barra da grade. */
+.iea-acesso__pior {
+  margin: 0;
+  padding: var(--espaco-2) var(--espaco-3);
+  border-left: 3px solid var(--cor-acento);
+  border-radius: 0 6px 6px 0;
+  background: var(--superficie-fraca);
+}
+.iea-acesso__pior:empty {
+  display: none;
+}
+.iea-acesso__titulo-tabela {
+  font-weight: 600;
+}
+
+/* Cobertura de serviços (Task 25). */
+.iea-acesso {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--iea-texto);
+}
+.iea-acesso__nota,
+.iea-acesso__estado {
+  margin: 0;
+  font-size: 12px;
+  color: var(--iea-texto-suave);
+}
+.iea-acesso__contador {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.iea-acesso .iea-chip-vintage {
+  align-self: flex-start;
+  max-width: 100%;
+  white-space: normal;
+}
+.iea-acesso__alternancia {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.iea-acesso__alternancia .iea-botao[aria-pressed="true"] {
+  font-weight: 700;
+  background: var(--iea-chip-fundo);
+  border-color: #0d47a1;
+}
+.iea-acesso__subtitulo {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+.iea-acesso__bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.iea-acesso__legenda {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.iea-acesso__legenda:empty {
+  display: none;
+}
+.iea-acesso__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  border-top: 1px solid var(--iea-borda);
+  font-size: 12px;
+}
+.iea-acesso__rotulo {
+  flex: 1 1 auto;
+}
+/* Mesmas formas do mapa: círculo, quadrado e cruz (forma, não só cor). */
+.iea-acesso__marca {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  flex: none;
+  background: var(--iea-acesso-cor);
+  outline: 1px solid var(--iea-borda);
+}
+.iea-acesso__marca--circulo {
+  border-radius: 50%;
+}
+/* O ✕ é preto como no mapa; sobre o painel escuro ele sumia (1,1:1, medido na revisão final). Uma etiqueta branca
+   por trás o deixa legível nos dois temas sem trocar a cor do símbolo, que é a do mapa. */
+.iea-acesso__marca--cruz {
+  background: #ffffff;
+  border-radius: 2px;
+  outline: 1px solid var(--iea-borda);
+  color: var(--iea-acesso-cor);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+.iea-acesso__rolagem {
+  overflow-x: auto;
+}
+.iea-acesso__tabela {
+  border-collapse: collapse;
+  font-size: 11px;
+}
+.iea-acesso__tabela caption {
+  padding-bottom: 4px;
+  font-size: 11px;
+  text-align: left;
+  color: var(--iea-texto-suave);
+}
+.iea-acesso__tabela th,
+.iea-acesso__tabela td {
+  padding: 2px 6px;
+  border-top: 1px solid var(--iea-borda);
+  text-align: right;
+}
+.iea-acesso__tabela th[scope="row"] {
+  text-align: left;
+  font-weight: 400;
+}
+.iea-acesso__tabela tr[aria-current="true"] {
+  font-weight: 700;
+  background: var(--iea-chip-fundo);
+}
+.iea-acesso__nome {
+  white-space: nowrap;
+}
+
+/* Atribuição do basemap (Esri): obrigatória por licença; no vidro do shell, legível (C-9). */
+.esri-attribution {
+  background: var(--vidro-forte-fundo-2);
+  color: var(--cor-texto-fraco);
+  font-family: var(--fonte);
+}
+.esri-attribution a,
+.esri-attribution__link {
+  color: var(--cor-texto);
+}
+
+/* Dica em hover (Task 5). Vidro forte: texto denso vem antes de transparência. Não recebe ponteiro nem foco. */
+.iea-dica {
+  position: fixed;
+  z-index: var(--z-dica);
+  max-width: min(320px, calc(100vw - 16px));
+  padding: var(--espaco-2) var(--espaco-3);
+  color: var(--cor-texto);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  pointer-events: none;
+}
+.iea-dica[hidden] {
+  display: none;
+}
+
+/* Host de sobreposição do mapa (R-2). Sem z-index próprio: ele NÃO cria contexto de empilhamento, e cada filho se
+   posiciona pela escala --z-* de tokens.css, ao lado das laterais. Só os filhos recebem ponteiro. */
+.iea-sobreposicao {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.iea-sobreposicao > * {
+  pointer-events: auto;
+}
+
+/* Controles do mapa, no host de sobreposição: zoom, home, Camadas e Mapa base (coluna do topo) e, abaixo,
+   escala e coordenadas. Desde a Task 4, Camadas e Mapa base voltaram a morar aqui — junto do resto. */
+.iea-mapa-controles {
+  position: absolute;
+  left: var(--espaco-3);
+  z-index: var(--z-mapa-controles);
+  display: flex;
+  gap: var(--espaco-2);
+}
+.iea-mapa-controles--nav {
+  top: var(--espaco-3);
+  flex-direction: column;
+}
+/* Divisória entre "mover a vista" (zoom, zoom, home — os 3 primeiros) e "mudar o que a vista mostra" (Camadas,
+   Mapa base — o 4º botão em diante): duas naturezas de controle no mesmo grupo, a distinção fica só no espaço. */
+.iea-mapa-controles--nav > :nth-child(4) {
+  margin-top: var(--espaco-2);
+  padding-top: var(--espaco-2);
+  border-top: 1px solid var(--cor-borda);
+}
+/* Escala e coordenadas, no rodapé do mapa. O desvio de 60 px que existia aqui era para escapar do selo, que
+   antes era centrado na faixa do rodapé; com o selo encostado à DIREITA (`.iea-creditos`) os dois não disputam
+   mais a mesma linha, e a fileira volta à margem normal. */
+.iea-mapa-controles--base {
+  bottom: var(--espaco-3);
+  align-items: flex-end;
+}
+/* Painel aberto (fora do modo folhas): os controles saem da frente dele, deslocando para a direita da sua borda
+   (460px de largura + --espaco-3 de margem do painel + --espaco-3 de folga) em vez de ficarem atrás. Fechado
+   (painel [hidden]), o seletor :has() deixa de bater e os controles voltam à posição padrão à esquerda.
+   Descendente, não filho direto: o MapView do ArcGIS envolve os filhos de .iea-mapa num contêiner próprio
+   (esri-view-user-storage) assim que a view monta, então .iea-painel-esq deixa de ser filho DIRETO de .iea-mapa
+   a partir daí (medido ao vivo, revisão pós-fusão) — só o combinador descendente bate nos dois momentos. */
+/* Vale também no modo folhas (revisão final, 2026-11-22): a exceção antiga punha os controles DENTRO do painel no
+   tablet, por cima do título e do texto. Este seletor ganha do pino de folhas abaixo por especificidade. */
+.iea-mapa:has(.iea-painel-esq:not([hidden])) .iea-mapa-controles {
+  left: calc(var(--largura-painel-esq) + var(--espaco-3) * 2);
+}
+/* Com a tabela embaixo, a escala e as coordenadas sobem para cima dela. */
+.iea-mapa-controles--base {
+  margin-bottom: var(--ocupa-baixo);
+}
+.iea-shell[data-modo="folhas"] .iea-mapa-controles {
+  left: var(--espaco-3);
+}
+/* Botões e leituras em superfície opaca: contraste constante contra qualquer basemap (C-9). */
+.iea-mapa-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: var(--superficie-opaca);
+}
+.iea-mapa-botao:hover {
+  background: var(--superficie-opaca-hover);
+}
+/* Legenda é o terceiro botão da família (Camadas, Mapa base, Legenda): mesmo tamanho e forma, só um fundo
+   levemente mais escuro — nos dois temas — para não se confundir com os outros dois de relance. */
+.iea-mapa-botao--legenda {
+  background: color-mix(in srgb, var(--superficie-opaca) 80%, black);
+}
+.iea-mapa-botao--legenda:hover {
+  background: color-mix(in srgb, var(--superficie-opaca-hover) 80%, black);
+}
+.iea-escala,
+.iea-coordenadas-mapa {
+  padding: var(--espaco-1) var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: 9px;
+  background: var(--superficie-opaca);
+  color: var(--cor-texto);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.iea-escala {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.iea-escala__barra {
+  display: block;
+  height: 5px;
+  border: 2px solid var(--cor-texto);
+  border-top: 0;
+}
+.iea-escala:focus-visible,
+.iea-coordenadas-mapa:focus-visible {
+  outline: 2px solid var(--cor-acento);
+  outline-offset: 2px;
+}
+
+/* Popover de Camadas e Basemap: vidro forte, na escala de z do mapa. Posição vem de Popover.ts (fixed). */
+.iea-popover-mapa {
+  position: fixed;
+  z-index: var(--z-mapa-popover);
+  box-sizing: border-box;
+  width: min(340px, calc(100vw - 16px));
+  overflow: auto;
+  padding: var(--espaco-4);
+  color: var(--cor-texto);
+  font-size: 13px;
+}
+.iea-popover-mapa:focus-visible {
+  outline: 2px solid var(--cor-acento);
+}
+.iea-camadas {
+  list-style: none;
+  margin: 0 0 var(--espaco-3);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+.iea-camada__botao {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  text-align: left;
+}
+.iea-camada__botao[aria-pressed="true"] {
+  background: var(--botao-primario-fundo);
+  border-color: var(--botao-primario-borda);
+}
+.iea-camada__estado {
+  font-size: 12px;
+  color: var(--cor-texto-fraco);
+}
+.iea-camada__botao[aria-pressed="true"] .iea-camada__estado {
+  color: var(--cor-texto);
+  font-weight: 700;
+}
+/* Miniatura de Mapa base (Task 4): a opção é um tile de verdade do serviço, não um texto nu. Fundo claro ou
+   escuro conforme o basemap, então o rótulo precisa do próprio contraste (sombra), não do tema da interface. */
+.iea-camada__botao[data-basemap] {
+  min-height: 56px;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+.iea-camada__botao[data-basemap] .iea-camada__estado {
+  color: #fff;
+}
+.iea-camada__botao[data-basemap][aria-pressed="true"] {
+  outline: 2px solid var(--cor-acento);
+  outline-offset: -2px;
+}
+.iea-opacidade {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-1);
+  font-size: 12px;
+  color: var(--cor-texto-fraco);
+}
+.iea-opacidade__campo {
+  flex: 1;
+  min-width: 0;
+}
+/* Linha compacta de camada: swatch, nome (trunca em vez de quebrar) e três ícones — enquadrar, ocultar/mostrar,
+   transparência. O texto do estado de cada ícone vive no aria-label e na dica, não mais escrito na tela. */
+.iea-camada__linha {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+.iea-camada__nome {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Swatch do símbolo representativo (decorativo, aria-hidden: o nome ao lado já identifica a camada em texto —
+   C-9). `--cor-simbolo` vem inline, por camada; sem ela, cinza neutro de "sem símbolo explícito". */
+.iea-camada__simbolo {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  background: var(--cor-simbolo, var(--cor-texto-fraco));
+}
+.iea-camada__simbolo--area {
+  border-radius: 3px;
+  opacity: 0.9;
+}
+.iea-camada__simbolo--ponto {
+  border-radius: 50%;
+}
+.iea-camada__simbolo--linha {
+  height: 3px;
+  border-radius: 2px;
+}
+.iea-camada__simbolo--generico {
+  border-radius: 50%;
+  opacity: 0.35;
+}
+.iea-camada__icone {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--cor-texto-fraco);
+}
+.iea-camada__icone:hover {
+  background: var(--superficie-media);
+  color: var(--cor-texto);
+}
+.iea-camada__icone[aria-expanded="true"] {
+  background: var(--botao-primario-fundo);
+  color: var(--cor-texto);
+}
+.iea-camada__icone:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+/* Painel de transparência: recolhido por padrão (`hidden`), o botão de ícone abre/fecha. Reforço explícito como
+   nos demais hidden-toggle do app (ver nota em `.iea-splash[hidden]`): aqui nem é preciso, mas mantém o padrão. */
+.iea-camada__painel[hidden] {
+  display: none;
+}
+.iea-camada__painel {
+  margin-top: var(--espaco-1);
+}
+.iea-camadas__vazio,
+.iea-popover-mapa__nota {
+  color: var(--cor-texto-fraco);
+  font-size: 12px;
+}
+.iea-legenda {
+  min-height: 1em;
+}
+/* O widget Legend do SDK vem com fundo e texto próprios: aqui ele herda o vidro e o tema. */
+.iea-legenda .esri-widget,
+.iea-legenda .esri-legend {
+  background: transparent;
+  color: var(--cor-texto);
+  font-family: var(--fonte);
+  font-size: 12px;
+}
+
+/* Splash de introdução (§9, Task 8): modal de página inteira, com o scrim e o z-index da escala nomeada (R-2).
+   Cobre a barra e o rodapé de propósito, como os demais modais do app (ver tokens.css, bloco de z-index). */
+.iea-splash {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--espaco-4);
+}
+/* `display: flex` acima vence o `[hidden] { display: none }` do UA (autor sempre bate agente de usuário em
+   especificidade), então quem usa `elemento.hidden` para mostrar/esconder (ver fechar()/abrir() em
+   SplashIntro.ts) precisa deste reforço — mesma convenção dos outros 14 componentes com hidden-toggle do app
+   (.iea-popover-mapa, .iea-janela, .iea-painel-esq, .iea-dica etc.), nenhum deles herda de um reset global. */
+.iea-splash[hidden] {
+  display: none;
+}
+
+.iea-splash__scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--modal-scrim);
+}
+
+.iea-splash__cartao {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(480px, 100%);
+  max-height: min(600px, 100%);
+  padding: var(--espaco-5);
+  color: var(--cor-texto);
+}
+
+.iea-splash__slides {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Os 5 slides ficam todos montados; só aria-hidden decide qual se vê (ver comentário no topo de SplashIntro.ts).
+   Quando visível, é coluna: a imagem ocupa o espaço que sobra (flex: 1), título/texto vêm logo abaixo com a
+   altura que precisarem — é por isso que display muda para flex, não para block, no estado visível. */
+.iea-splash__slide {
+  display: none;
+  height: 100%;
+}
+.iea-splash__slide[aria-hidden="false"] {
+  display: flex;
+  flex-direction: column;
+}
+
+/* A arte nunca aparece inteira: a moldura recorta (overflow hidden) e a <img> por dentro já chega com
+   object-position/scale por slide (ver SLIDES em SplashIntro.ts) escolhendo qual região fica visível. */
+.iea-splash__imagem {
+  flex: 1;
+  min-height: 140px;
+  overflow: hidden;
+  border-radius: var(--raio);
+  margin-bottom: var(--espaco-3);
+  background: var(--cor-fundo);
+}
+
+.iea-splash__foto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* object-position e scale vêm inline, por slide (slide.foco/slide.escala) — o padrão aqui é só a garantia de
+     que uma imagem sem os dois (ex. num teste) ainda cobre a moldura em vez de aparecer inteira e pequena. */
+  object-position: 50% 50%;
+}
+
+.iea-splash__titulo {
+  margin: 0 0 var(--espaco-2);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.iea-splash__texto {
+  margin: 0;
+  color: var(--cor-texto-fraco);
+  line-height: 1.5;
+  /* Orçamento de altura é apertado com a imagem acima; 3 linhas cabe folgado no texto mais longo de hoje (slide
+     2), e corta educadamente em vez de empurrar o rodapé para fora do cartão se um texto futuro crescer. */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.iea-splash__indicadores {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: var(--espaco-4) 0;
+}
+
+.iea-splash__ponto {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--cor-borda);
+}
+.iea-splash__ponto--ativo {
+  background: var(--cor-acento);
+}
+
+.iea-splash__rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+}
+
+/* "Pular" sempre fica à esquerda, separado de voltar/avançar (que ficam juntos à direita). */
+.iea-splash__rodape [data-acao="pular"] {
+  margin-right: auto;
+}
+
+/* ====================================================================
+   PANORAMA E FIGURAS (Bloco V). O padrão de amostragem está em docs/padrao-amostragem.md;
+   os tokens, em tokens.css. Aqui fica só a vestimenta — e uma parte dela NÃO é decoração:
+
+   A TINTA DO EIXO MORA AQUI, e não na especificação do gráfico. Os eixos do Plot são marcos
+   implícitos, não opções de escala: `stroke` em `x`/`y` não os pinta. O efeito colateral é bom —
+   assim o SVG sai sem cor alguma nos eixos, e a troca de tema os alcança como alcança o resto.
+   `tests/ui/panorama.test.ts` exige que o SVG não tenha nenhum literal de cor (V-002). */
+
+.iea-panorama {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  padding: var(--espaco-3);
+}
+.iea-panorama__cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+.iea-panorama__intro {
+  margin: 0;
+  flex: 1 1 100%;
+  font-size: var(--texto-corpo);
+  line-height: var(--texto-corpo-linha);
+  color: var(--cor-texto-fraco);
+}
+.iea-panorama__cadeias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-1) var(--espaco-3);
+  margin: 0 0 var(--espaco-2);
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+  color: var(--cor-texto-fraco);
+}
+.iea-panorama__cadeias li {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-1);
+}
+.iea-panorama__fonte,
+.iea-panorama__sem-desenho {
+  margin: var(--espaco-2) 0 0;
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+  color: var(--cor-texto-fraco);
+}
+
+.iea-figura {
+  margin: 0;
+  padding: var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--superficie-fraca);
+}
+.iea-figura__cab {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: var(--espaco-2);
+}
+.iea-figura__titulo {
+  font-size: var(--texto-destaque);
+  line-height: var(--texto-destaque-linha);
+  font-weight: 600;
+  color: var(--cor-texto);
+}
+.iea-figura__descricao {
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+  color: var(--cor-texto-fraco);
+}
+.iea-figura__legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-1) var(--espaco-3);
+  margin: 0 0 var(--espaco-2);
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+  color: var(--cor-texto-fraco);
+}
+.iea-figura__legenda li {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-1);
+}
+/* O quadradinho é a ÚNICA coisa da legenda que veste a cor da série: o rótulo ao lado usa tinta de
+   texto, porque texto colorido perde contraste justamente onde a legenda precisa dele. */
+.iea-figura__marca {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  flex: none;
+}
+.iea-figura__desenho {
+  overflow-x: auto;
+}
+.iea-figura__numeros {
+  margin-top: var(--espaco-2);
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+}
+.iea-figura__numeros > summary {
+  cursor: pointer;
+  color: var(--cor-texto-fraco);
+  padding: 2px 0;
+}
+.iea-figura__numeros table {
+  width: 100%;
+  margin-top: var(--espaco-2);
+  border-collapse: collapse;
+}
+.iea-figura__numeros th,
+.iea-figura__numeros td {
+  padding: 3px var(--espaco-2) 3px 0;
+  text-align: right;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--divisor-fraco);
+}
+.iea-figura__numeros thead th,
+.iea-figura__numeros tbody th {
+  text-align: left;
+  color: var(--cor-texto-fraco);
+  font-weight: 500;
+}
+/* Na zona da direita a figura é mais estreita que no painel: o cabeçalho quebra, e o que ainda não couber rola dentro
+   da própria tabela, em vez de passar da borda da figura (medido: 389 px de tabela numa figura de 338). */
+.iea-figura__numeros thead th {
+  white-space: normal;
+  vertical-align: bottom;
+}
+/* O que ainda não couber rola no invólucro da tabela (grafico.ts), não passa da borda da figura. */
+.iea-figura__rolagem {
+  overflow-x: auto;
+}
+.iea-figura__rolagem:focus-visible {
+  outline: 2px solid var(--cor-acento);
+  outline-offset: 2px;
+}
+/* `overflow` num <details> não vira rolagem no Chrome: nas zonas, quem cede primeiro é a célula, que pode quebrar. */
+.iea-zona .iea-figura__numeros td,
+.iea-zona .iea-figura__numeros tbody th {
+  white-space: normal;
+}
+
+/* O SVG do Plot. A classe é fixa (grafico.ts a define); sem ela o Plot sortearia um sufixo por figura. */
+.iea-grafico {
+  font-family: var(--fonte);
+  color: var(--cor-texto);
+  max-width: 100%;
+  height: auto;
+}
+.iea-grafico [aria-label$="axis tick"] {
+  stroke: var(--cor-grafico-eixo);
+}
+.iea-grafico [aria-label$="axis tick label"],
+.iea-grafico [aria-label$="axis label"] {
+  fill: var(--cor-grafico-eixo);
+}
+.iea-grafico [aria-label$="grid"] {
+  stroke: var(--cor-grafico-grade);
+}
+.iea-grafico [aria-label="rule"] {
+  stroke: var(--cor-grafico-eixo);
+}
+.iea-grafico [aria-label="text"] {
+  fill: var(--cor-texto);
+}
+
+/* ====================================================================
+   ROTA A→B (Bloco W). A marca de cor de cada percurso veste `--cor-serie-N` — as quatro faixas
+   categóricas do padrão de amostragem, gastas aqui e em nenhum outro lugar (D-037). O rótulo ao
+   lado usa tinta de texto: cor marca identidade, texto carrega o nome. */
+
+.iea-rota {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3);
+}
+.iea-rota__cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+.iea-rota__marca {
+  width: 4px;
+  align-self: stretch;
+  border-radius: 2px;
+  flex: none;
+}
+
+/* ====================================================================
+   ASSISTENTE (Bloco X). É SOBREPOSIÇÃO, não página: vive sobre o mapa, na camada das janelas
+   flutuantes (--z-janelas, R-2), e some sem deixar buraco na faixa de trabalho.
+
+   O REPERTÓRIO FICA VISÍVEL DESDE O PRIMEIRO INSTANTE. As fichas não são ajuda escondida atrás de um
+   "?": são a primeira coisa abaixo do campo. Um assistente que só mostra o que sabe depois de a
+   pessoa errar ensina a não tentar de novo. */
+
+/* Botão flutuante do assistente (2026-11-10): o lugar onde se procura a conversa com um sistema. Fica acima
+   do bloco de créditos, no mesmo canto, e some enquanto o painel está aberto — o painel nasce exatamente por
+   cima dele, e dois alvos no mesmo ponto confundem. */
+.iea-assistente-fab {
+  position: absolute;
+  right: calc(var(--espaco-3) + var(--ocupa-dir));
+  /* Acima dos créditos, que quebram em duas linhas na largura comum (selo + vintage, depois a atribuição): com 44 px
+     o botão tapava o selo. 76 px deixam as duas linhas livres. */
+  bottom: calc(var(--espaco-3) + var(--ocupa-baixo) + 76px);
+  z-index: var(--z-janelas);
+  display: inline-flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 35%);
+}
+.iea-mapa:has(.iea-assistente:not([hidden])) .iea-assistente-fab {
+  display: none;
+}
+
+/* O painel é uma JANELA DE CONVERSA (2026-11-10): o log cresce e os acessórios encolhem. Antes o log tinha
+   teto de 260 px e o repertório ficava aberto embaixo dele com 220 px próprios — a resposta nascia numa
+   faixa de poucas linhas com as oito fichas paradas logo abaixo, e ler exigia rolar um log curto. Agora a
+   altura livre é da conversa (`flex: 1`), e a ORDEM é a de qualquer chat: cabeçalho, conversa, sugestões,
+   campo. A ordem vem do CSS, não do DOM, para a sequência de montagem em Assistente.ts ficar como está. */
+.iea-assistente {
+  position: absolute;
+  right: var(--espaco-3);
+  bottom: var(--espaco-3);
+  z-index: var(--z-janelas);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  width: min(420px, calc(100vw - 2 * var(--espaco-3)));
+  height: min(620px, calc(100% - 2 * var(--espaco-3)));
+  padding: var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  color: var(--cor-texto);
+}
+.iea-assistente__cab {
+  order: 0;
+}
+.iea-assistente__conversa {
+  order: 1;
+}
+.iea-assistente__repertorio {
+  order: 2;
+}
+.iea-assistente__forma {
+  order: 3;
+}
+.iea-assistente__selo {
+  order: 4;
+}
+.iea-assistente[hidden] {
+  display: none;
+}
+.iea-assistente__cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+}
+.iea-assistente__titulo {
+  margin: 0;
+  font-size: var(--texto-destaque);
+  line-height: var(--texto-destaque-linha);
+  font-weight: 600;
+}
+.iea-assistente__fechar {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.iea-assistente__conversa {
+  display: flex;
+  /* A conversa é quem fica com a altura que sobra: `1 1 auto` com `min-height: 0` para o `overflow`
+     funcionar dentro de um flex column (sem o `min-height`, o item se recusa a encolher e o log estoura). */
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  overflow-y: auto;
+}
+.iea-assistente__conversa:empty {
+  /* Vazio ele não some mais: some o espaço, e o painel inteiro pularia de tamanho na primeira pergunta.
+     Continua sem nada à vista, só reservando a altura que já será dele. */
+  display: flex;
+}
+.iea-assistente__turno {
+  /* `flex: none` porque o log é um flex column com altura máxima: sem isto os itens ENCOLHEM
+     quando a conversa passa de 260 px, e quem tem `overflow` próprio encolhe até zero. */
+  flex: none;
+  margin: 0;
+  padding: var(--espaco-2) var(--espaco-3);
+  border-radius: var(--raio);
+  font-size: var(--texto-corpo);
+  line-height: var(--texto-corpo-linha);
+}
+.iea-assistente__turno--pessoa {
+  align-self: flex-end;
+  max-width: 85%;
+  background: var(--botao-primario-fundo);
+  border: 1px solid var(--botao-primario-borda);
+}
+.iea-assistente__turno--assistente {
+  align-self: flex-start;
+  max-width: 95%;
+  background: var(--superficie-fraca);
+  border: 1px solid var(--cor-borda);
+}
+/* A recusa não é um erro vermelho: é uma resposta honesta. A borda lateral a distingue sem alarmar. */
+.iea-assistente__turno--assistente[data-executou="false"] {
+  border-left: 3px solid var(--cor-texto-fraco);
+}
+
+.iea-assistente__forma {
+  display: flex;
+  gap: var(--espaco-2);
+}
+.iea-assistente__campo {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 6px var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--campo-fundo);
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: var(--texto-corpo);
+}
+.iea-assistente__enviar {
+  flex: none;
+}
+
+/* `<details>` recolhível: aberto antes da primeira pergunta (X-003), recolhido depois dela. Quando está
+   recolhido ele custa uma linha; aberto, no máximo um terço do painel — nunca mais do que a conversa. */
+.iea-assistente__repertorio {
+  flex: none;
+  min-height: 0;
+  overflow: hidden;
+}
+.iea-assistente__repertorio[open] {
+  display: flex;
+  max-height: 33%;
+  flex-direction: column;
+}
+.iea-assistente__repertorio-titulo {
+  margin: 0 0 var(--espaco-1);
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+  color: var(--cor-texto-fraco);
+  cursor: pointer;
+}
+.iea-assistente__repertorio-titulo:focus-visible {
+  outline: 2px solid var(--cor-acento);
+  outline-offset: 2px;
+}
+.iea-assistente__fichas,
+.iea-assistente__vizinhas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+.iea-assistente__fichas {
+  min-height: 0;
+  flex: 1 1 auto;
+}
+.iea-assistente__vizinhas {
+  /* VISTO NO NAVEGADOR: sem `flex: none` esta lista colapsava para ALTURA ZERO dentro do log.
+     Os três botões existiam no DOM — e o teste em jsdom, que não faz layout, passava —, mas a
+     saída que X-005 promete não estava na tela. A recusa virava o beco que D-046 proíbe. */
+  flex: none;
+  overflow: visible;
+  margin-top: var(--espaco-1);
+}
+.iea-assistente__ficha {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  width: 100%;
+  padding: 6px var(--espaco-3);
+  text-align: left;
+  white-space: normal;
+}
+.iea-assistente__ficha-rotulo {
+  font-size: var(--texto-corpo);
+  line-height: var(--texto-corpo-linha);
+  color: var(--cor-texto);
+}
+.iea-assistente__ficha-exemplo {
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+  color: var(--cor-texto-fraco);
+}
+
+/* O selo (X-007, Q-002/FASE2). Permanente, sem botão de fechar, como o selo de dado simulado. */
+.iea-assistente__selo {
+  margin: 0;
+  padding-top: var(--espaco-2);
+  border-top: 1px solid var(--divisor-fraco);
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+  color: var(--cor-texto-fraco);
+}
+
+/* ====================================================================
+   PORTA DE ENTRADA (Bloco Y). Os dois caminhos têm a MESMA classe e o MESMO peso — nenhum recebe
+   `botao--primario`. Isso não é estética: a lei offline (D-033) diz que o caminho público É a
+   demonstração, e dar destaque a um dos dois contaria outra história. `tests/ui/portaDeEntrada.test.ts`
+   compara as duas listas de classe justamente para que a diferença não entre por descuido. */
+
+.iea-porta {
+  /* DUAS COLUNAS, e o número é medido: com `minmax(240px)` os dois caminhos empilhavam dentro do
+     cartão do splash (largura útil abaixo de 504 px) e o bloco ia a 180 px de altura — o rodapé do
+     carrossel passava por cima do segundo botão. O cartão não foi desenhado para hospedar um bloco
+     desse tamanho, e mexer no layout dele seria mexer em arte já entregue. A porta é que ficou
+     compacta: lado a lado, sem recuo grande, detalhe em duas linhas no máximo. */
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-2);
+}
+.iea-porta[hidden] {
+  display: none;
+}
+.iea-porta__via {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--espaco-2) var(--espaco-3);
+  text-align: left;
+  white-space: normal;
+}
+.iea-porta__rotulo {
+  font-size: var(--texto-corpo);
+  line-height: var(--texto-corpo-linha);
+  font-weight: 600;
+  color: var(--cor-texto);
+}
+.iea-porta__detalhe {
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+  color: var(--cor-texto-fraco);
+  /* Duas linhas e para: o texto inteiro continua no DOM, para quem lê por leitor de tela. */
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Interdição de vias: reusa os cartões e as linhas das obras; só o que é novo tem classe própria. */
+.iea-interd {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  font-size: var(--texto-corpo);
+  line-height: var(--texto-corpo-linha);
+}
+.iea-interd [hidden] {
+  display: none;
+}
+.iea-interd__bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+}
+.iea-interd__resultado {
+  padding-top: var(--espaco-4);
+  border-top: 1px solid var(--cor-borda);
+}
+.iea-interd__titulo,
+.iea-interd__subtitulo {
+  margin: 0;
+  font-size: var(--texto-destaque);
+  line-height: var(--texto-destaque-linha);
+  font-weight: 600;
+}
+.iea-interd__subtitulo {
+  font-size: var(--texto-corpo);
+  line-height: var(--texto-corpo-linha);
+  margin-top: var(--espaco-2);
+}
+.iea-interd__cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+.iea-interd__cabecalho-textos {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+/* A lista de vias rola dentro de si: o resultado, abaixo dela, continua à vista depois do clique. */
+.iea-interd__lista {
+  max-height: 18rem;
+  overflow-y: auto;
+  padding-right: var(--espaco-1);
+}
+.iea-interd__progresso {
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+}
+
+/* Selos de efeito: forma + cor (C-9). Isolada = círculo cheio; desvio = quadrado vazado. */
+.iea-interd__marca {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  flex: none;
+  vertical-align: baseline;
+}
+.iea-interd__marca--isolada {
+  border-radius: 50%;
+  background: var(--iea-interd-isolada);
+}
+.iea-interd__marca--desvio {
+  border: 2px solid var(--iea-interd-desvio);
+  border-radius: 2px;
+}
+
+/* Tabelas: cabeçalho discreto, números à direita, linhas separadas por fio. */
+.iea-interd__tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+}
+.iea-interd__tabela caption {
+  padding-bottom: var(--espaco-1);
+  font-size: var(--texto-corpo);
+  font-weight: 600;
+  text-align: left;
+}
+.iea-interd__tabela th,
+.iea-interd__tabela td {
+  padding: var(--espaco-1) var(--espaco-2);
+  border-bottom: 1px solid var(--cor-borda);
+  text-align: left;
+  font-weight: 400;
+}
+.iea-interd__tabela thead th {
+  color: var(--cor-texto-fraco);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.iea-interd__tabela tbody th {
+  font-weight: 600;
+}
+.iea-interd__tabela th:first-child,
+.iea-interd__tabela td:first-child {
+  padding-left: 0;
+}
+.iea-interd__tabela .iea-interd__num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* A obra escolhida na lista de obras e o botão que a leva à Interdição. */
+.iea-obras__faixa {
+  /* Cola no topo da rolagem: a lista tem dezenas de linhas, e a obra escolhida lá embaixo não pode deixar o botão para trás. */
+  position: sticky;
+  top: 0;
+  z-index: var(--z-lateral);
+  background: var(--vidro-forte-fundo-1, var(--vidro-fallback));
+  /* A sombra sobe pela folga do corpo do painel, para as linhas que rolam não aparecerem acima da faixa. */
+  box-shadow: 0 calc(-1 * var(--espaco-3)) 0 var(--vidro-forte-fundo-1, var(--vidro-fallback));
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: 10px;
+}
+.iea-obras__faixa[hidden] {
+  display: none;
+}
+.iea-obras__faixa-texto {
+  min-width: 0;
+  font-weight: 600;
+}
+
+/* Modo folhas (tablet retrato): sem espaço para zonas sobre o mapa, os resultados e a tabela descem para o painel,
+   cada um na sua seção, depois dos filtros. */
+.iea-painel-esq__secao {
+  margin-top: var(--espaco-4);
+  padding-top: var(--espaco-4);
+  border-top: 1px solid var(--cor-borda);
+}
+.iea-painel-esq__secao-titulo {
+  margin: 0 0 var(--espaco-3);
+  font-size: var(--texto-destaque);
+  line-height: var(--texto-destaque-linha);
+  font-weight: 600;
+}
+
+/* Zonas de resultado (Zona.ts): à direita, os gráficos e resultados; embaixo, a tabela. Painéis laterais como o da
+   esquerda (mesma camada, --z-lateral, abaixo dos controles do mapa), mas estas RECOLHEM: embaixo, ao cabeçalho; à
+   direita, a uma tira com o título girado. Não arrastam nem redimensionam: a geometria vem de .iea-mapa. */
+.iea-zona {
+  position: absolute;
+  z-index: var(--z-lateral);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--cor-texto);
+  border-radius: var(--raio);
+}
+.iea-zona[hidden] {
+  display: none;
+}
+/* A tabela corre até a borda direita, POR BAIXO dos resultados: espremida entre o painel e a zona da direita ela
+   ficava com ~620 px a 1440, e as colunas de números (as que importam) iam para trás da rolagem horizontal. Os
+   resultados rolam dentro de si; a tabela, larga, não deveria precisar. */
+.iea-zona--dir {
+  top: var(--espaco-3);
+  right: var(--espaco-3);
+  bottom: calc(var(--espaco-3) + var(--ocupa-baixo));
+  width: var(--largura-zona-dir);
+}
+.iea-zona--baixo {
+  left: calc(var(--largura-painel-esq) + var(--espaco-3) * 2);
+  right: var(--espaco-3);
+  bottom: var(--espaco-3);
+  height: var(--altura-zona-baixo);
+}
+/* Tabela "até os resultados" (Clusters, 2026-11-23): a lista para no limite da coluna de resultados, e a coluna desce
+   até o pé do mapa. Recolhida a coluna, --ocupa-dir encolhe junto e a tabela ganha o espaço de volta. */
+.iea-mapa[data-tabela="ate-resultados"] .iea-zona--baixo {
+  right: calc(var(--espaco-3) + var(--ocupa-dir));
+}
+.iea-mapa[data-tabela="ate-resultados"] .iea-zona--dir {
+  bottom: var(--espaco-3);
+}
+/* Abaixo disto a tabela entre o painel e a coluna ficaria com menos de ~380 px: volta a correr até a borda, por baixo dos resultados. */
+@media (max-width: 1279px) {
+  .iea-mapa[data-tabela="ate-resultados"] .iea-zona--baixo {
+    right: var(--espaco-3);
+  }
+  .iea-mapa[data-tabela="ate-resultados"] .iea-zona--dir {
+    bottom: calc(var(--espaco-3) + var(--ocupa-baixo));
+  }
+}
+.iea-zona--dir[data-recolhida="true"] {
+  width: var(--zona-recolhida);
+}
+.iea-zona--baixo[data-recolhida="true"] {
+  height: var(--zona-recolhida);
+}
+.iea-zona__cab {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  min-height: var(--zona-recolhida);
+  padding: 0 var(--espaco-2) 0 var(--espaco-3);
+  background: linear-gradient(180deg, var(--superficie-media), var(--superficie-fraca));
+  border-bottom: 1px solid var(--cor-borda);
+  cursor: pointer;
+}
+.iea-zona__titulo {
+  margin: 0;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Recolhida à direita: o cabeçalho vira a tira inteira, o botão em cima e o título girado embaixo dele. */
+.iea-zona--dir[data-recolhida="true"] .iea-zona__cab {
+  flex: 1 1 auto;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding: var(--espaco-2) 0;
+  border-bottom: none;
+}
+.iea-zona--dir[data-recolhida="true"] .iea-zona__titulo {
+  writing-mode: vertical-rl;
+}
+.iea-zona__alternar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--cor-texto-fraco);
+  cursor: pointer;
+}
+.iea-zona__alternar:hover {
+  background: var(--superficie-forte);
+  color: var(--cor-texto);
+}
+.iea-zona__alternar:focus-visible {
+  outline: 2px solid var(--cor-acento);
+  outline-offset: 1px;
+}
+/* A seta aponta para onde a zona vai: aberta, para fora do mapa (sai da frente); recolhida, de volta. */
+.iea-zona__alternar::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+}
+.iea-zona--dir .iea-zona__alternar::before {
+  transform: translateX(-2px) rotate(-45deg);
+}
+.iea-zona--dir[data-recolhida="true"] .iea-zona__alternar::before {
+  transform: translateX(2px) rotate(135deg);
+}
+.iea-zona--baixo .iea-zona__alternar::before {
+  transform: translateY(-2px) rotate(45deg);
+}
+.iea-zona--baixo[data-recolhida="true"] .iea-zona__alternar::before {
+  transform: translateY(2px) rotate(-135deg);
+}
+.iea-zona__corpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--espaco-3) var(--espaco-4);
+}
+/* Embaixo, quem rola é a TABELA, não o corpo da zona: a barra de ferramentas fica parada acima dela e o cabeçalho
+   prende no topo da área que rola (top: 0). Antes os dois eram "sticky" no corpo, e o cabeçalho ficava preso a 44 px
+   supondo uma barra de 44 px — sem o botão de CSV ela tem 30, e o cabeçalho cobria a linha 1. */
+.iea-zona--baixo .iea-zona__corpo {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0 var(--espaco-3) var(--espaco-2);
+}
+.iea-zona--baixo .iea-zona__conteudo,
+.iea-zona--baixo .iea-grade {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+.iea-zona--baixo .iea-grade__rolagem {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+.iea-zona__corpo[hidden] {
+  display: none;
+}
+
+/* ---- Aptidão e risco (AptidaoPanel.ts) ---------------------------------------------------------------------- */
+.iea-aptidao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  font-size: var(--texto-corpo);
+  line-height: var(--texto-corpo-linha);
+}
+.iea-aptidao [hidden] {
+  display: none;
+}
+.iea-aptidao__intro,
+.iea-aptidao__resumo {
+  margin: 0;
+}
+.iea-aptidao__resumo {
+  font-weight: 600;
+}
+.iea-aptidao__nota,
+.iea-aptidao__dica,
+.iea-aptidao__estado {
+  margin: 0;
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+  color: var(--cor-texto-fraco);
+}
+.iea-aptidao__estado:empty {
+  display: none;
+}
+.iea-aptidao__filtros,
+.iea-aptidao__bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+}
+.iea-aptidao__bloco {
+  gap: var(--espaco-2);
+}
+.iea-aptidao__subtitulo {
+  margin: 0;
+  padding: 0;
+  font-size: var(--texto-corpo);
+  line-height: var(--texto-corpo-linha);
+  font-weight: 600;
+}
+
+/* Interruptor do relevo sombreado: trilho com botão deslizante, aceso quando a camada está ligada na store. */
+.iea-aptidao__interruptor {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--cor-texto);
+  font: inherit;
+  cursor: pointer;
+}
+.iea-aptidao__interruptor:focus-visible {
+  outline: 2px solid var(--cor-acento);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.iea-aptidao__interruptor-trilho {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 18px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 999px;
+  background: var(--superficie-forte);
+  transition: background 120ms ease;
+}
+.iea-aptidao__interruptor-trilho::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--cor-texto-fraco);
+  transition: transform 120ms ease, background 120ms ease;
+}
+.iea-aptidao__interruptor[aria-checked="true"] .iea-aptidao__interruptor-trilho {
+  background: var(--cor-acento);
+  border-color: var(--cor-acento);
+}
+.iea-aptidao__interruptor[aria-checked="true"] .iea-aptidao__interruptor-trilho::after {
+  background: var(--superficie-opaca);
+  transform: translateX(14px);
+}
+
+/* Faixa considerada apta: os três números da cultura numa caixa, com o aviso (FR-083) dentro dela, embaixo. */
+.iea-aptidao__ref {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  min-width: 0;
+  margin: 0;
+  padding: var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: 10px;
+}
+.iea-aptidao__ref legend {
+  padding: 0 var(--espaco-1);
+}
+.iea-aptidao__ref-grade {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--espaco-2);
+}
+
+/* Marca de aptidão: forma e cor juntas (C-9), as mesmas do mapa. */
+.iea-aptidao__marca {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  vertical-align: baseline;
+}
+.iea-aptidao__marca--apta {
+  border-radius: 50%;
+  background: var(--iea-apt-apta);
+}
+.iea-aptidao__marca--marginal {
+  background: var(--iea-apt-marginal);
+  transform: rotate(45deg) scale(0.85);
+}
+.iea-aptidao__marca--inapta {
+  border-radius: 1px;
+  background: var(--iea-apt-inapta);
+}
+
+/* Totais: os três números que a página existe para dar. */
+.iea-aptidao__totais {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-2);
+}
+.iea-aptidao__total {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: 10px;
+}
+.iea-aptidao__total-rotulo,
+.iea-aptidao__total-pct {
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+  color: var(--cor-texto-fraco);
+}
+.iea-aptidao__total-valor {
+  font-size: var(--texto-destaque);
+  line-height: var(--texto-destaque-linha);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.iea-aptidao__leitura {
+  margin: 0;
+  padding: var(--espaco-2) var(--espaco-3);
+  border-left: 3px solid var(--cor-acento);
+  border-radius: 6px;
+  background: var(--superficie-fraca);
+}
+
+/* Matriz: grade de botões com a cor do acento na intensidade da contagem; o número continua lá (C-9). */
+.iea-aptidao__matriz {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+  margin: 0 -4px;
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+}
+.iea-aptidao__matriz caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.iea-aptidao__matriz th {
+  padding: 0 var(--espaco-1);
+  color: var(--cor-texto-fraco);
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+.iea-aptidao__matriz tbody th {
+  color: var(--cor-texto);
+  text-align: left;
+}
+.iea-aptidao__matriz-grupo {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.iea-aptidao__matriz td {
+  padding: 0;
+}
+.iea-aptidao__celula {
+  width: 100%;
+  min-height: 40px;
+  padding: var(--espaco-1);
+  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--cor-acento) calc(var(--intensidade, 0) * 55%), transparent);
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: var(--texto-corpo);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.iea-aptidao__celula:hover {
+  border-color: var(--cor-acento);
+}
+.iea-aptidao__celula:focus-visible,
+.iea-aptidao__celula[aria-pressed="true"] {
+  outline: 2px solid var(--cor-acento);
+  outline-offset: 1px;
+}
+
+/* Histograma: barras com altura e eixo; as que cruzam a faixa de referência da cultura ficam no acento. */
+.iea-aptidao__histograma {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 96px;
+  border-bottom: 1px solid var(--cor-grafico-eixo);
+}
+.iea-aptidao__barra {
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  height: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 3px 3px 0 0;
+  background: transparent;
+  cursor: pointer;
+}
+.iea-aptidao__barra:hover {
+  background: var(--superficie-fraca);
+}
+.iea-aptidao__barra:focus-visible {
+  outline: 2px solid var(--cor-acento);
+  outline-offset: 1px;
+}
+.iea-aptidao__barra-preenche {
+  display: block;
+  width: 100%;
+  min-height: 1px;
+  border-radius: 3px 3px 0 0;
+  background: var(--cor-texto-fraco);
+  opacity: 0.55;
+}
+.iea-aptidao__barra[data-referencia] .iea-aptidao__barra-preenche {
+  background: var(--cor-acento);
+  opacity: 0.9;
+}
+.iea-aptidao__barra[aria-pressed="true"] .iea-aptidao__barra-preenche {
+  background: var(--cor-acento);
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--cor-texto);
+}
+.iea-aptidao__eixo {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+  color: var(--cor-texto-fraco);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------------------------------------------
+   Grade de tabela da zona de baixo (Aptidão, Obras, Interdição): barra com a contagem, o CSV e o aviso de estado,
+   separados — não colados no aviso, como já estiveram —, e a tabela com cabeçalho fixo. A linha escolhida muda
+   por fundo E por traço à esquerda E pelo peso do botão: nada depende só de cor (C-9).
+   ------------------------------------------------------------------------------------------------------ */
+.iea-grade {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  font-size: var(--texto-corpo);
+  line-height: var(--texto-corpo-linha);
+}
+.iea-grade__ferramentas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2) var(--espaco-3);
+  padding: var(--espaco-2) 0;
+  background: var(--vidro-forte-fundo-1, var(--vidro-fallback));
+}
+.iea-grade__contagem,
+.iea-grade__estado {
+  margin: 0;
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+  color: var(--cor-texto-fraco);
+}
+.iea-grade__contagem {
+  flex: 1 1 18rem;
+}
+.iea-grade__estado {
+  flex-basis: 100%;
+}
+.iea-grade__estado:empty {
+  display: none;
+}
+/* A tabela rola dentro da própria área, em qualquer lugar: na zona de baixo e na seção do painel no tablet, onde
+   nove colunas não cabem em 430 px e passavam por baixo da borda do painel. */
+.iea-grade__rolagem {
+  overflow-x: auto;
+}
+.iea-grade__tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--texto-rotulo);
+  line-height: var(--texto-rotulo-linha);
+}
+.iea-grade__tabela th,
+.iea-grade__tabela td {
+  padding: var(--espaco-1) var(--espaco-2);
+  border-bottom: 1px solid var(--cor-borda);
+  text-align: left;
+  font-weight: 400;
+  white-space: nowrap;
+}
+/* O texto longo quebra; os números e os nomes, não — é o que mantém a tabela sem rolagem lateral a 1440. */
+.iea-grade__tabela td[data-col="intervencao"] {
+  min-width: 12rem;
+  white-space: normal;
+}
+.iea-grade__tabela thead th {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-lateral);
+  background: var(--vidro-forte-fundo-1, var(--vidro-fallback));
+  color: var(--cor-texto-fraco);
+  font-weight: 600;
+  /* O cabeçalho pode quebrar ("Acumulado (propriedades · produção)"); os dados não. Medido nas Obras: sem isto a
+     tabela passava 28 px da zona e as colunas de números iam para trás da rolagem lateral. */
+  white-space: normal;
+  vertical-align: bottom;
+}
+.iea-grade__tabela tbody tr:hover {
+  background: var(--superficie-fraca);
+}
+.iea-grade__tabela tbody tr:has(.iea-grade__ir[aria-pressed="true"]) {
+  background: var(--botao-primario-fundo);
+  box-shadow: inset 3px 0 0 var(--cor-acento);
+}
+.iea-grade__tabela .iea-grade__num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+/* Marca de forma (círculo, losango, quadrado) antes do rótulo da célula. */
+.iea-grade__tabela td > [aria-hidden="true"]:first-child {
+  margin-right: 6px;
+  vertical-align: baseline;
+}
+.iea-grade__ir {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--cor-link);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  cursor: pointer;
+}
+.iea-grade__ir:hover {
+  text-decoration: underline;
+}
+.iea-grade__ir[aria-pressed="true"] {
+  font-weight: 700;
+  text-decoration: underline;
+}
+.iea-grade__ir:focus-visible {
+  outline: 2px solid var(--cor-acento);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.iea-grade__tabela .iea-obra__marca {
+  display: inline-block;
+}
+
+/* Nas zonas, cada página perde o que só servia ao painel único: o fio que separava o resultado da lista acima
+   dele, e o teto de altura da lista de vias (que existia para o resultado, abaixo, continuar à vista). */
+.iea-zona .iea-interd__resultado {
+  padding-top: 0;
+  border-top: 0;
+}
+.iea-mapa[data-painel-esq="estreito"] .iea-interd__lista {
+  max-height: none;
+  overflow-y: visible;
+}
+
+/* Grafo "quem fica isolado" (SVG puro): forma + cor, tema vem dos tokens. */
+.iea-grafo-iso {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+/* Janela de credenciamento: um cartão sobre fundo escuro, à maneira da entrada do URVION. Sempre escura. */
+.iea-credencial {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--espaco-4);
+}
+.iea-credencial[hidden] {
+  display: none;
+}
+.iea-credencial__fundo {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 18% 12%, rgba(255, 204, 0, 0.1) 0%, transparent 42%),
+    radial-gradient(ellipse at 85% 90%, rgba(52, 225, 235, 0.09) 0%, transparent 45%),
+    radial-gradient(ellipse at 30% 20%, #12203a 0%, #070b14 60%);
+}
+.iea-credencial__cartao {
+  position: relative;
+  width: min(460px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding: 28px 28px 22px;
+  background: #0c1322;
+  color: #e8eef7;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 3px solid #ffcc00;
+  border-radius: 14px;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+}
+.iea-credencial__cabecalho {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: var(--espaco-2);
+  text-align: center;
+}
+.iea-credencial__logo {
+  display: block;
+  width: min(220px, 70%);
+  height: auto;
+}
+.iea-credencial__titulo {
+  margin: 6px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.iea-credencial__subtitulo {
+  margin: 0;
+  font-size: 12px;
+  color: #8fa3bf;
+}
+.iea-credencial__texto,
+.iea-credencial__detalhe,
+.iea-credencial__rodape {
+  margin: 0;
+  font-size: 12px;
+  color: #b4c2d6;
+}
+.iea-credencial__texto {
+  text-align: center;
+}
+.iea-credencial__caminho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+}
+.iea-credencial__caminho:hover,
+.iea-credencial__caminho:focus-within {
+  border-color: rgba(52, 225, 235, 0.55);
+  background: rgba(52, 225, 235, 0.05);
+}
+.iea-credencial__botao {
+  width: 100%;
+  justify-content: center;
+  padding-block: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.iea-credencial__ou {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #8fa3bf;
+}
+.iea-credencial__ou::before,
+.iea-credencial__ou::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.14);
+}
+.iea-credencial__rodape {
+  padding-top: var(--espaco-3);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* O chip de acesso (D-045): visitante x conectado. Leitura, não controle; a forma do glifo (C-9) carrega o estado. */
+.iea-topo > .iea-chip-acesso {
+  flex: none;
+}
+.iea-chip-acesso {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 999px;
+  background: var(--superficie-fraca);
+  color: var(--cor-texto);
+  font-size: var(--texto-corpo);
+  line-height: var(--texto-corpo-linha);
+  font-weight: 600;
+  white-space: nowrap;
+  user-select: none;
+}
+.iea-chip-acesso[data-acesso="enterprise"] {
+  border-color: var(--iea-chip-borda);
+  background: var(--iea-chip-fundo);
+  color: var(--iea-chip-texto);
+  --iea-chip-acesso-visto: var(--iea-chip-fundo);
+}
+.iea-chip-acesso__glifo {
+  flex: none;
+}
+
+/* --- Grafo interativo (D-061): página Relações e Interdição ------------------------------------------------------
+   Cor por tipo de nó (tom médio, legível nos dois temas) + forma própria (FORMA_POR_TIPO) + nome no aria-label (C-9). */
+:root {
+  --iea-grafo-regional: #e6b422;
+  --iea-grafo-municipio: #5b8def;
+  --iea-grafo-sede: #8ea4c8;
+  --iea-grafo-cadeia: #2fb39a;
+  --iea-grafo-corredor: #e8743b;
+  --iea-grafo-propriedade: #a77fd8;
+  --iea-grafo-cluster: #d65db1;
+  --iea-grafo-prioridade: #e0525a;
+  --iea-grafo-porte: #4fb0e0;
+  --iea-grafo-tempo: #c2a83e;
+  --iea-grafo-altitude: #7fb24a;
+  --iea-grafo-aptidao: #59a38c;
+}
+.iea-grafo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+.iea-grafo__barra {
+  position: absolute;
+  top: var(--espaco-2);
+  right: var(--espaco-2);
+  display: flex;
+  gap: 4px;
+  z-index: var(--z-lateral); /* acima do SVG, dentro do painel (que já é contexto de empilhamento) */
+}
+.iea-grafo__botao {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  font-size: 15px;
+  line-height: 1;
+}
+.iea-grafo__svg {
+  width: 100%;
+  height: var(--iea-grafo-altura, 440px);
+  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+  background: var(--cor-fundo-alt, transparent);
+  cursor: grab;
+  touch-action: none;
+}
+.iea-grafo__svg:active {
+  cursor: grabbing;
+}
+.iea-grafo__aresta {
+  stroke: var(--cor-texto-fraco);
+  stroke-opacity: 0.45;
+  stroke-width: 1.2;
+}
+.iea-grafo__aresta[data-tipo="ISOLA"] {
+  stroke: var(--iea-grafo-prioridade);
+  stroke-dasharray: 5 3;
+  stroke-opacity: 0.8;
+}
+.iea-grafo__aresta[data-realce] {
+  stroke-opacity: 1;
+  stroke-width: 2;
+}
+.iea-grafo__aresta[data-esmaecido],
+.iea-grafo__no[data-esmaecido] {
+  opacity: 0.18;
+}
+.iea-grafo__no {
+  --cor-no: var(--cor-texto-fraco);
+  cursor: pointer;
+  outline: none;
+}
+.iea-grafo__no[aria-disabled="true"] {
+  cursor: default;
+}
+.iea-grafo__simbolo {
+  fill: var(--cor-no);
+  stroke: var(--cor-fundo);
+  stroke-width: 1.5;
+}
+.iea-grafo__simbolo--anel {
+  fill: none;
+  stroke: var(--cor-texto-fraco);
+  stroke-dasharray: 3 2;
+}
+.iea-grafo__no[data-foco] .iea-grafo__simbolo {
+  stroke: var(--cor-texto);
+  stroke-width: 2.5;
+}
+.iea-grafo__no:focus-visible .iea-grafo__simbolo,
+.iea-grafo__no[data-realce] .iea-grafo__simbolo {
+  stroke: var(--cor-texto);
+  stroke-width: 2.5;
+}
+.iea-grafo__rotulo {
+  fill: var(--cor-texto);
+  font-size: 12px;
+  paint-order: stroke;
+  stroke: var(--cor-fundo);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.iea-grafo__no[data-foco] .iea-grafo__rotulo {
+  font-size: 14px;
+  font-weight: 600;
+}
+[data-tipo="Regional"] { --cor-no: var(--iea-grafo-regional); }
+[data-tipo="Municipio"] { --cor-no: var(--iea-grafo-municipio); }
+[data-tipo="Sede"] { --cor-no: var(--iea-grafo-sede); }
+[data-tipo="Cadeia"] { --cor-no: var(--iea-grafo-cadeia); }
+[data-tipo="Corredor"] { --cor-no: var(--iea-grafo-corredor); }
+[data-tipo="Propriedade"] { --cor-no: var(--iea-grafo-propriedade); }
+[data-tipo="Cluster"] { --cor-no: var(--iea-grafo-cluster); }
+[data-tipo="ClassePrioridade"] { --cor-no: var(--iea-grafo-prioridade); }
+[data-tipo="ClasseDePorte"] { --cor-no: var(--iea-grafo-porte); }
+[data-tipo="FaixaDeTempo"] { --cor-no: var(--iea-grafo-tempo); }
+[data-tipo="FaixaDeAltitude"] { --cor-no: var(--iea-grafo-altitude); }
+[data-tipo="ClasseDeAptidao"] { --cor-no: var(--iea-grafo-aptidao); }
+.iea-grafo__legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-rotulo);
+  color: var(--cor-texto-fraco);
+}
+.iea-grafo__legenda-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.iea-grafo__legenda-simbolo .iea-grafo__simbolo {
+  stroke-width: 1;
+}
+
+/* --- Página Relações (D-061) ------------------------------------------------------------------------------------ */
+/* O grafo é o assunto da página: o painel da esquerda fica largo enquanto ela está aberta (o shell põe "largo"). */
+.iea-mapa[data-painel-esq="largo"] {
+  --largura-painel-esq: min(620px, 46vw);
+}
+.iea-aviso-falha {
+  margin: var(--espaco-3);
+  padding: var(--espaco-3);
+  border: 1px solid currentColor;
+  border-radius: var(--raio);
+  color: var(--cor-texto);
+}
+/* Celular: 460px fixos passavam da tela (o botão de fechar ficava para fora). O painel ocupa a largura do mapa e os
+   controles, que andam para a direita do painel, ficam escondidos enquanto ele está aberto; fechá-lo os devolve. */
+@media (max-width: 640px) {
+  .iea-mapa,
+  .iea-mapa[data-painel-esq="estreito"],
+  .iea-mapa[data-painel-esq="largo"] {
+    --largura-painel-esq: calc(100% - var(--espaco-3) * 2);
+  }
+  .iea-mapa:has(.iea-painel-esq:not([hidden])) .iea-mapa-controles {
+    visibility: hidden;
+  }
+}
+.iea-relacoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+}
+.iea-relacoes__nota {
+  margin: 0;
+  padding: var(--espaco-2) var(--espaco-3);
+  border-left: 3px solid var(--iea-grafo-regional);
+  font-size: var(--texto-rotulo);
+  color: var(--cor-texto-fraco);
+}
+.iea-relacoes__trilha {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  flex-wrap: wrap;
+}
+.iea-relacoes__voltar {
+  flex: none;
+}
+.iea-relacoes__passos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-corpo);
+}
+.iea-relacoes__passo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.iea-relacoes__sep {
+  color: var(--cor-texto-fraco);
+}
+.iea-relacoes__passo-botao {
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: var(--cor-texto-fraco);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  font: inherit;
+}
+.iea-relacoes__passo-botao[aria-current="step"] {
+  color: var(--cor-texto);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: default;
+}
+.iea-relacoes__estado {
+  margin: 0;
+  min-height: 1.2em;
+  font-size: var(--texto-rotulo);
+  color: var(--cor-texto-fraco);
+}
+.iea-relacoes__titulo {
+  margin: 0 0 var(--espaco-2);
+  font-size: var(--texto-titulo, 16px);
+}
+.iea-relacoes__subtitulo {
+  margin: var(--espaco-3) 0 var(--espaco-2);
+  font-size: var(--texto-corpo);
+}
+.iea-relacoes__dica {
+  margin: 0 0 var(--espaco-2);
+  font-size: var(--texto-rotulo);
+  color: var(--cor-texto-fraco);
+}
+.iea-relacoes__atributos {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px var(--espaco-3);
+  margin: 0;
+  font-size: var(--texto-corpo);
+}
+.iea-relacoes__atributos dt {
+  color: var(--cor-texto-fraco);
+}
+.iea-relacoes__atributos dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.iea-relacoes__barras {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.iea-relacoes__barra-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-2);
+  font-size: var(--texto-rotulo);
+}
+.iea-relacoes__barra-trilho {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--cor-borda);
+  overflow: hidden;
+}
+.iea-relacoes__barra {
+  display: block;
+  height: 100%;
+  background: var(--iea-grafo-corredor);
+}
+.iea-relacoes__barra-valor {
+  font-variant-numeric: tabular-nums;
+}
+.iea-relacoes__matriz[hidden] {
+  display: none;
+}
+.iea-relacoes__tabela-matriz {
+  border-collapse: collapse;
+  font-size: var(--texto-rotulo);
+}
+.iea-relacoes__tabela-matriz th {
+  padding: 4px 6px;
+  font-weight: 500;
+  color: var(--cor-texto-fraco);
+  text-align: left;
+}
+.iea-relacoes__celula {
+  min-width: 64px;
+  padding: 6px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--cor-texto);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.iea-relacoes__celula[aria-pressed="true"] {
+  border-color: var(--cor-texto);
+  border-width: 2px;
+  font-weight: 600;
+}
+.iea-relacoes__celula:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.iea-relacoes__barra-tabela {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  margin-bottom: var(--espaco-2);
+  font-size: var(--texto-rotulo);
+}
+
+/* A linha "Grafo de relações" no popover Camadas (D-061): cadeado + texto quando indisponível; "Abrir" com sessão. */
+.iea-camadas__relacoes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--espaco-2);
+  padding-top: var(--espaco-2);
+  border-top: 1px solid var(--cor-borda);
+  font-size: var(--texto-corpo);
+}
+.iea-camadas__relacoes[data-estado="indisponivel"] {
+  color: var(--cor-texto-fraco);
+}
+.iea-camadas__cadeado {
+  flex: none;
+}
+.iea-camadas__relacoes-nome {
+  flex: 1;
+}
+
+/* O grafo da Interdição no componente interativo (D-061): moldura de 420 px e cor por efeito; a forma já distingue. */
+.iea-grafo-iso {
+  --iea-grafo-altura: 420px;
+}
+.iea-grafo__no[data-variante="isolada"] { --cor-no: var(--iea-interd-isolada); }
+.iea-grafo__no[data-variante="desvio-longo"],
+.iea-grafo__no[data-variante="desvio-curto"] { --cor-no: var(--iea-interd-desvio); }
+.iea-interd__relacoes {
+  align-self: flex-start;
+}
+
+/* Amostragens com escala de cores (2026-11-27): --intensidade (0 a 1) mistura o tom da página com o fundo. O número
+   fica sempre escrito: a cor reforça, nunca é a única informação (C-9). */
+.iea-relacoes__celula {
+  background: color-mix(in srgb, var(--iea-grafo-corredor) calc(var(--intensidade, 0) * 70%), transparent);
+}
+.iea-relacoes__barra-botao {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-2);
+  width: 100%;
+  padding: 4px 6px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--iea-grafo-cadeia) calc(var(--intensidade, 0) * 55%), transparent);
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: var(--texto-rotulo);
+  text-align: left;
+  cursor: pointer;
+}
+.iea-relacoes__barra-botao:hover,
+.iea-relacoes__barra-botao:focus-visible {
+  border-color: var(--cor-texto);
+}
+.iea-relacoes__barra--escala {
+  background: var(--cor-texto);
+  opacity: 0.75;
+}
+.iea-relacoes__cadeias[hidden] {
+  display: none;
+}

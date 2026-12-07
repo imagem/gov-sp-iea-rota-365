@@ -1,0 +1,2266 @@
+{
+  "fonte": "IBGE — Produção Agrícola Municipal (PAM), SIDRA tabela 5457, variável 215 (valor da produção)",
+  "fonteDeflator": "IBGE — IPCA, SIDRA tabela 1737, variável 2266 (número-índice, base dez/1993 = 100)",
+  "licenca": "Dado público do IBGE, uso livre com citação da fonte (Lei 12.527/2011)",
+  "consultaPam": "https://apisidra.ibge.gov.br/values/t/5457/n6/3500204,3504602,3504800,3511300,3517505,3519808,3521150,3524501,3525706,3529500,3530300,3530409,3531407,3532504,3532702,3532801,3533007,3534005,3535002,3539905,3540804,3549805,3553401,3555356/v/215/p/2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026/c782/0?formato=json",
+  "consultaIpca": "https://apisidra.ibge.gov.br/values/t/1737/n1/1/v/2266/p/200612,200712,200812,200912,201012,201112,201212,201312,201412,201512,201612,201712,201812,201912,202012,202112,202212,202312,202412,202512,202612?formato=json",
+  "baixadoEm": "2026-11-06",
+  "recorte": "24 municípios da regional CATI-SJRP",
+  "unidade": "Mil Reais",
+  "anoBaseDeflator": 2025,
+  "observacao": "Série REAL do IBGE, congelada: nenhuma projeção, nenhuma extrapolação. `corrente` é o valor como o IBGE publica; `constante` está deflacionada pelo IPCA para reais de dezembro de 2025, que é a única das duas comparável ao longo do tempo.",
+  "anos": [
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "regional": {
+    "corrente": [
+      {
+        "ano": 2006,
+        "valorMilRS": 686538
+      },
+      {
+        "ano": 2007,
+        "valorMilRS": 777378
+      },
+      {
+        "ano": 2008,
+        "valorMilRS": 916099
+      },
+      {
+        "ano": 2009,
+        "valorMilRS": 972942
+      },
+      {
+        "ano": 2010,
+        "valorMilRS": 1223878
+      },
+      {
+        "ano": 2011,
+        "valorMilRS": 1635409
+      },
+      {
+        "ano": 2012,
+        "valorMilRS": 1637944
+      },
+      {
+        "ano": 2013,
+        "valorMilRS": 1622870
+      },
+      {
+        "ano": 2014,
+        "valorMilRS": 1508732
+      },
+      {
+        "ano": 2015,
+        "valorMilRS": 1576878
+      },
+      {
+        "ano": 2016,
+        "valorMilRS": 2084362
+      },
+      {
+        "ano": 2017,
+        "valorMilRS": 2367576
+      },
+      {
+        "ano": 2018,
+        "valorMilRS": 1991472
+      },
+      {
+        "ano": 2019,
+        "valorMilRS": 2123899
+      },
+      {
+        "ano": 2020,
+        "valorMilRS": 2329384
+      },
+      {
+        "ano": 2021,
+        "valorMilRS": 3074015
+      },
+      {
+        "ano": 2022,
+        "valorMilRS": 4012080
+      },
+      {
+        "ano": 2023,
+        "valorMilRS": 4547499
+      },
+      {
+        "ano": 2024,
+        "valorMilRS": 5480371
+      },
+      {
+        "ano": 2025,
+        "valorMilRS": 5057511
+      }
+    ],
+    "constante": [
+      {
+        "ano": 2006,
+        "valorMilRS": 1943611
+      },
+      {
+        "ano": 2007,
+        "valorMilRS": 2106865
+      },
+      {
+        "ano": 2008,
+        "valorMilRS": 2344443
+      },
+      {
+        "ano": 2009,
+        "valorMilRS": 2386995
+      },
+      {
+        "ano": 2010,
+        "valorMilRS": 2835118
+      },
+      {
+        "ano": 2011,
+        "valorMilRS": 3557100
+      },
+      {
+        "ano": 2012,
+        "valorMilRS": 3366082
+      },
+      {
+        "ano": 2013,
+        "valorMilRS": 3148977
+      },
+      {
+        "ano": 2014,
+        "valorMilRS": 2751223
+      },
+      {
+        "ano": 2015,
+        "valorMilRS": 2598185
+      },
+      {
+        "ano": 2016,
+        "valorMilRS": 3231178
+      },
+      {
+        "ano": 2017,
+        "valorMilRS": 3565137
+      },
+      {
+        "ano": 2018,
+        "valorMilRS": 2890526
+      },
+      {
+        "ano": 2019,
+        "valorMilRS": 2955470
+      },
+      {
+        "ano": 2020,
+        "valorMilRS": 3101309
+      },
+      {
+        "ano": 2021,
+        "valorMilRS": 3718574
+      },
+      {
+        "ano": 2022,
+        "valorMilRS": 4587918
+      },
+      {
+        "ano": 2023,
+        "valorMilRS": 4970488
+      },
+      {
+        "ano": 2024,
+        "valorMilRS": 5714073
+      },
+      {
+        "ano": 2025,
+        "valorMilRS": 5057511
+      }
+    ]
+  },
+  "porMunicipio": [
+    {
+      "codIbge": "3500204",
+      "nome": "Adolfo",
+      "corrente": [
+        {
+          "ano": 2006,
+          "valorMilRS": 32309
+        },
+        {
+          "ano": 2007,
+          "valorMilRS": 34363
+        },
+        {
+          "ano": 2008,
+          "valorMilRS": 43887
+        },
+        {
+          "ano": 2009,
+          "valorMilRS": 39044
+        },
+        {
+          "ano": 2010,
+          "valorMilRS": 68425
+        },
+        {
+          "ano": 2011,
+          "valorMilRS": 83120
+        },
+        {
+          "ano": 2012,
+          "valorMilRS": 46064
+        },
+        {
+          "ano": 2013,
+          "valorMilRS": 53441
+        },
+        {
+          "ano": 2014,
+          "valorMilRS": 53551
+        },
+        {
+          "ano": 2015,
+          "valorMilRS": 53452
+        },
+        {
+          "ano": 2016,
+          "valorMilRS": 57723
+        },
+        {
+          "ano": 2017,
+          "valorMilRS": 67479
+        },
+        {
+          "ano": 2018,
+          "valorMilRS": 63989
+        },
+        {
+          "ano": 2019,
+          "valorMilRS": 83873
+        },
+        {
+          "ano": 2020,
+          "valorMilRS": 88528
+        },
+        {
+          "ano": 2021,
+          "valorMilRS": 105728
+        },
+        {
+          "ano": 2022,
+          "valorMilRS": 157268
+        },
+        {
+          "ano": 2023,
+          "valorMilRS": 232375
+        },
+        {
+          "ano": 2024,
+          "valorMilRS": 300165
+        },
+        {
+          "ano": 2025,
+          "valorMilRS": 211937
+        }
+      ]
+    },
+    {
+      "codIbge": "3504602",
+      "nome": "Bady Bassitt",
+      "corrente": [
+        {
+          "ano": 2006,
+          "valorMilRS": 9239
+        },
+        {
+          "ano": 2007,
+          "valorMilRS": 9052
+        },
+        {
+          "ano": 2008,
+          "valorMilRS": 9234
+        },
+        {
+          "ano": 2009,
+          "valorMilRS": 9374
+        },
+        {
+          "ano": 2010,
+          "valorMilRS": 12070
+        },
+        {
+          "ano": 2011,
+          "valorMilRS": 15685
+        },
+        {
+          "ano": 2012,
+          "valorMilRS": 15251
+        },
+        {
+          "ano": 2013,
+          "valorMilRS": 16430
+        },
+        {
+          "ano": 2014,
+          "valorMilRS": 15446
+        },
+        {
+          "ano": 2015,
+          "valorMilRS": 19296
+        },
+        {
+          "ano": 2016,
+          "valorMilRS": 18516
+        },
+        {
+          "ano": 2017,
+          "valorMilRS": 19840
+        },
+        {
+          "ano": 2018,
+          "valorMilRS": 16568
+        },
+        {
+          "ano": 2019,
+          "valorMilRS": 21803
+        },
+        {
+          "ano": 2020,
+          "valorMilRS": 24150
+        },
+        {
+          "ano": 2021,
+          "valorMilRS": 33113
+        },
+        {
+          "ano": 2022,
+          "valorMilRS": 57644
+        },
+        {
+          "ano": 2023,
+          "valorMilRS": 55906
+        },
+        {
+          "ano": 2024,
+          "valorMilRS": 63756
+        },
+        {
+          "ano": 2025,
+          "valorMilRS": 55885
+        }
+      ]
+    },
+    {
+      "codIbge": "3504800",
+      "nome": "Bálsamo",
+      "corrente": [
+        {
+          "ano": 2006,
+          "valorMilRS": 15266
+        },
+        {
+          "ano": 2007,
+          "valorMilRS": 16946
+        },
+        {
+          "ano": 2008,
+          "valorMilRS": 36151
+        },
+        {
+          "ano": 2009,
+          "valorMilRS": 37247
+        },
+        {
+          "ano": 2010,
+          "valorMilRS": 44054
+        },
+        {
+          "ano": 2011,
+          "valorMilRS": 65575
+        },
+        {
+          "ano": 2012,
+          "valorMilRS": 64606
+        },
+        {
+          "ano": 2013,
+          "valorMilRS": 58983
+        },
+        {
+          "ano": 2014,
+          "valorMilRS": 40311
+        },
+        {
+          "ano": 2015,
+          "valorMilRS": 43548
+        },
+        {
+          "ano": 2016,
+          "valorMilRS": 48095
+        },
+        {
+          "ano": 2017,
+          "valorMilRS": 62303
+        },
+        {
+          "ano": 2018,
+          "valorMilRS": 51959
+        },
+        {
+          "ano": 2019,
+          "valorMilRS": 64021
+        },
+        {
+          "ano": 2020,
+          "valorMilRS": 65998
+        },
+        {
+          "ano": 2021,
+          "valorMilRS": 80673
+        },
+        {
+          "ano": 2022,
+          "valorMilRS": 107115
+        },
+        {
+          "ano": 2023,
+          "valorMilRS": 112119
+        },
+        {
+          "ano": 2024,
+          "valorMilRS": 122063
+        },
+        {
+          "ano": 2025,
+          "valorMilRS": 143494
+        }
+      ]
+    },
+    {
+      "codIbge": "3511300",
+      "nome": "Cedral",
+      "corrente": [
+        {
+          "ano": 2006,
+          "valorMilRS": 19108
+        },
+        {
+          "ano": 2007,
+          "valorMilRS": 23683
+        },
+        {
+          "ano": 2008,
+          "valorMilRS": 23721
+        },
+        {
+          "ano": 2009,
+          "valorMilRS": 24736
+        },
+        {
+          "ano": 2010,
+          "valorMilRS": 25292
+        },
+        {
+          "ano": 2011,
+          "valorMilRS": 45173
+        },
+        {
+          "ano": 2012,
+          "valorMilRS": 40530
+        },
+        {
+          "ano": 2013,
+          "valorMilRS": 38922
+        },
+        {
+          "ano": 2014,
+          "valorMilRS": 36521
+        },
+        {
+          "ano": 2015,
+          "valorMilRS": 43221
+        },
+        {
+          "ano": 2016,
+          "valorMilRS": 65447
+        },
+        {
+          "ano": 2017,
+          "valorMilRS": 66857
+        },
+        {
+          "ano": 2018,
+          "valorMilRS": 43072
+        },
+        {
+          "ano": 2019,
+          "valorMilRS": 37513
+        },
+        {
+          "ano": 2020,
+          "valorMilRS": 38627
+        },
+        {
+          "ano": 2021,
+          "valorMilRS": 68625
+        },
+        {
+          "ano": 2022,
+          "valorMilRS": 89199
+        },
+        {
+          "ano": 2023,
+          "valorMilRS": 114489
+        },
+        {
+          "ano": 2024,
+          "valorMilRS": 93545
+        },
+        {
+          "ano": 2025,
+          "valorMilRS": 116798
+        }
+      ]
+    },
+    {
+      "codIbge": "3517505",
+      "nome": "Guapiaçu",
+      "corrente": [
+        {
+          "ano": 2006,
+          "valorMilRS": 59388
+        },
+        {
+          "ano": 2007,
+          "valorMilRS": 42388
+        },
+        {
+          "ano": 2008,
+          "valorMilRS": 65337
+        },
+        {
+          "ano": 2009,
+          "valorMilRS": 57064
+        },
+        {
+          "ano": 2010,
+          "valorMilRS": 75888
+        },
+        {
+          "ano": 2011,
+          "valorMilRS": 115305
+        },
+        {
+          "ano": 2012,
+          "valorMilRS": 112718
+        },
+        {
+          "ano": 2013,
+          "valorMilRS": 105333
+        },
+        {
+          "ano": 2014,
+          "valorMilRS": 77812
+        },
+        {
+          "ano": 2015,
+          "valorMilRS": 95305
+        },
+        {
+          "ano": 2016,
+          "valorMilRS": 115381
+        },
+        {
+          "ano": 2017,
+          "valorMilRS": 129702
+        },
+        {
+          "ano": 2018,
+          "valorMilRS": 112328
+        },
+        {
+          "ano": 2019,
+          "valorMilRS": 115533
+        },
+        {
+          "ano": 2020,
+          "valorMilRS": 123435
+        },
+        {
+          "ano": 2021,
+          "valorMilRS": 161975
+        },
+        {
+          "ano": 2022,
+          "valorMilRS": 210335
+        },
+        {
+          "ano": 2023,
+          "valorMilRS": 215810
+        },
+        {
+          "ano": 2024,
+          "valorMilRS": 258543
+        },
+        {
+          "ano": 2025,
+          "valorMilRS": 239286
+        }
+      ]
+    },
+    {
+      "codIbge": "3519808",
+      "nome": "Icém",
+      "corrente": [
+        {
+          "ano": 2006,
+          "valorMilRS": 27707
+        },
+        {
+          "ano": 2007,
+          "valorMilRS": 30851
+        },
+        {
+          "ano": 2008,
+          "valorMilRS": 24748
+        },
+        {
+          "ano": 2009,
+          "valorMilRS": 24748
+        },
+        {
+          "ano": 2010,
+          "valorMilRS": 52195
+        },
+        {
+          "ano": 2011,
+          "valorMilRS": 42118
+        },
+        {
+          "ano": 2012,
+          "valorMilRS": 44226
+        },
+        {
+          "ano": 2013,
+          "valorMilRS": 43199
+        },
+        {
+          "ano": 2014,
+          "valorMilRS": 39984
+        },
+        {
+          "ano": 2015,
+          "valorMilRS": 75665
+        },
+        {
+          "ano": 2016,
+          "valorMilRS": 85497
+        },
+        {
+          "ano": 2017,
+          "valorMilRS": 58960
+        },
+        {
+          "ano": 2018,
+          "valorMilRS": 45990
+        },
+        {
+          "ano": 2019,
+          "valorMilRS": 67755
+        },
+        {
+          "ano": 2020,
+          "valorMilRS": 77101
+        },
+        {
+          "ano": 2021,
+          "valorMilRS": 109314
+        },
+        {
+          "ano": 2022,
+          "valorMilRS": 130876
+        },
+        {
+          "ano": 2023,
+          "valorMilRS": 138591
+        },
+        {
+          "ano": 2024,
+          "valorMilRS": 125543
+        },
+        {
+          "ano": 2025,
+          "valorMilRS": 150086
+        }
+      ]
+    },
+    {
+      "codIbge": "3521150",
+      "nome": "Ipiguá",
+      "corrente": [
+        {
+          "ano": 2006,
+          "valorMilRS": 8517
+        },
+        {
+          "ano": 2007,
+          "valorMilRS": 11985
+        },
+        {
+          "ano": 2008,
+          "valorMilRS": 10368
+        },
+        {
+          "ano": 2009,
+          "valorMilRS": 11145
+        },
+        {
+          "ano": 2010,
+          "valorMilRS": 13417
+        },
+        {
+          "ano": 2011,
+          "valorMilRS": 19178
+        },
+        {
+          "ano": 2012,
+          "valorMilRS": 16687
+        },
+        {
+          "ano": 2013,
+          "valorMilRS": 21687
+        },
+        {
+          "ano": 2014,
+          "valorMilRS": 15941
+        },
+        {
+          "ano": 2015,
+          "valorMilRS": 21705
+        },
+        {
+          "ano": 2016,
+          "valorMilRS": 26704
+        },
+        {
+          "ano": 2017,
+          "valorMilRS": 29034
+        },
+        {
+          "ano": 2018,
+          "valorMilRS": 28146
+        },
+        {
+          "ano": 2019,
+          "valorMilRS": 24432
+        },
+        {
+          "ano": 2020,
+          "valorMilRS": 30128
+        },
+        {
+          "ano": 2021,
+          "valorMilRS": 45533
+        },
+        {
+          "ano": 2022,
+          "valorMilRS": 47852
+        },
+        {
+          "ano": 2023,
+          "valorMilRS": 48823
+        },
+        {
+          "ano": 2024,
+          "valorMilRS": 89891
+        },
+        {
+          "ano": 2025,
+          "valorMilRS": 88334
+        }
+      ]
+    },
+    {
+      "codIbge": "3524501",
+      "nome": "Jaci",
+      "corrente": [
+        {
+          "ano": 2006,
+          "valorMilRS": 20708
+        },
+        {
+          "ano": 2007,
+          "valorMilRS": 24009
+        },
+        {
+          "ano": 2008,
+          "valorMilRS": 20634
+        },
+        {
+          "ano": 2009,
+          "valorMilRS": 25059
+        },
+        {
+          "ano": 2010,
+          "valorMilRS": 28012
+        },
+        {
+          "ano": 2011,
+          "valorMilRS": 40442
+        },
+        {
+          "ano": 2012,
+          "valorMilRS": 42122
+        },
+        {
+          "ano": 2013,
+          "valorMilRS": 41352
+        },
+        {
+          "ano": 2014,
+          "valorMilRS": 30127
+        },
+        {
+          "ano": 2015,
+          "valorMilRS": 38093
+        },
+        {
+          "ano": 2016,
+          "valorMilRS": 57220
+        },
+        {
+          "ano": 2017,
+          "valorMilRS": 71011
+        },
+        {
+          "ano": 2018,
+          "valorMilRS": 54531
+        },
+        {
+          "ano": 2019,
+          "valorMilRS": 51487
+        },
+        {
+          "ano": 2020,
+          "valorMilRS": 56804
+        },
+        {
+          "ano": 2021,
+          "valorMilRS": 75200
+        },
+        {
+          "ano": 2022,
+          "valorMilRS": 102829
+        },
+        {
+          "ano": 2023,
+          "valorMilRS": 91714
+        },
+        {
+          "ano": 2024,
+          "valorMilRS": 109787
+        },
+        {
+          "ano": 2025,
+          "valorMilRS": 131903
+        }
+      ]
+    },
+    {
+      "codIbge": "3525706",
+      "nome": "José Bonifácio",
+      "corrente": [
+        {
+          "ano": 2006,
+          "valorMilRS": 46128
+        },
+        {
+          "ano": 2007,
+          "valorMilRS": 64292
+        },
+        {
+          "ano": 2008,
+          "valorMilRS": 70734
+        },
+        {
+          "ano": 2009,
+          "valorMilRS": 94546
+        },
+        {
+          "ano": 2010,
+          "valorMilRS": 125749
+        },
+        {
+          "ano": 2011,
+          "valorMilRS": 168716
+        },
+        {
+          "ano": 2012,
+          "valorMilRS": 201826
+        },
+        {
+          "ano": 2013,
+          "valorMilRS": 191653
+        },
+        {
+          "ano": 2014,
+          "valorMilRS": 134101
+        },
+        {
+          "ano": 2015,
+          "valorMilRS": 152764
+        },
+        {
+          "ano": 2016,
+          "valorMilRS": 248801
+        },
+        {
+          "ano": 2017,
+          "valorMilRS": 269063
+        },
+        {
+          "ano": 2018,
+          "valorMilRS": 235250
+        },
+        {
+          "ano": 2019,
+          "valorMilRS": 228124
+        },
+        {
+          "ano": 2020,
+          "valorMilRS": 287402
+        },
+        {
+          "ano": 2021,
+          "valorMilRS": 307922
+        },
+        {
+          "ano": 2022,
+          "valorMilRS": 407539
+        },
+        {
+          "ano": 2023,
+          "valorMilRS": 540158
+        },
+        {
+          "ano": 2024,
+          "valorMilRS": 641186
+        },
+        {
+          "ano": 2025,
+          "valorMilRS": 534306
+        }
+      ]
+    },
+    {
+      "codIbge": "3529500",
+      "nome": "Mendonça",
+      "corrente": [
+        {
+          "ano": 2006,
+          "valorMilRS": 14164
+        },
+        {
+          "ano": 2007,
+          "valorMilRS": 16352
+        },
+        {
+          "ano": 2008,
+          "valorMilRS": 17140
+        },
+        {
+          "ano": 2009,
+          "valorMilRS": 23354
+        },
+        {
+          "ano": 2010,
+          "valorMilRS": 26841
+        },
+        {
+          "ano": 2011,
+          "valorMilRS": 37513
+        },
+        {
+          "ano": 2012,
+          "valorMilRS": 33756
+        },
+        {
+          "ano": 2013,
+          "valorMilRS": 43093
+        },
+        {
+          "ano": 2014,
+          "valorMilRS": 37013
+        },
+        {
+          "ano": 2015,
+          "valorMilRS": 41814
+        },
+        {
+          "ano": 2016,
+          "valorMilRS": 48500
+        },
+        {
+          "ano": 2017,
+          "valorMilRS": 55608
+        },
+        {
+          "ano": 2018,
+          "valorMilRS": 48129
+        },
+        {
+          "ano": 2019,
+          "valorMilRS": 37013
+        },
+        {
+          "ano": 2020,
+          "valorMilRS": 52114
+        },
+        {
+          "ano": 2021,
+          "valorMilRS": 69831
+        },
+        {
+          "ano": 2022,
+          "valorMilRS": 124081
+        },
+        {
+          "ano": 2023,
+          "valorMilRS": 131248
+        },
+        {
+          "ano": 2024,
+          "valorMilRS": 136604
+        },
+        {
+          "ano": 2025,
+          "valorMilRS": 152489
+        }
+      ]
+    },
+    {
+      "codIbge": "3530300",
+      "nome": "Mirassol",
+      "corrente": [
+        {
+          "ano": 2006,
+          "valorMilRS": 17898
+        },
+        {
+          "ano": 2007,
+          "valorMilRS": 20782
+        },
+        {
+          "ano": 2008,
+          "valorMilRS": 25303
+        },
+        {
+          "ano": 2009,
+          "valorMilRS": 26017
+        },
+        {
+          "ano": 2010,
+          "valorMilRS": 25961
+        },
+        {
+          "ano": 2011,
+          "valorMilRS": 36790
+        },
+        {
+          "ano": 2012,
+          "valorMilRS": 42029
+        },
+        {
+          "ano": 2013,
+          "valorMilRS": 41576
+        },
+        {
+          "ano": 2014,
+          "valorMilRS": 49045
+        },
+        {
+          "ano": 2015,
+          "valorMilRS": 52988
+        },
+        {
+          "ano": 2016,
+          "valorMilRS": 65041
+        },
+        {
+          "ano": 2017,
+          "valorMilRS": 73647
+        },
+        {
+          "ano": 2018,
+          "valorMilRS": 74303
+        },
+        {
+          "ano": 2019,
+          "valorMilRS": 80768
+        },
+        {
+          "ano": 2020,
+          "valorMilRS": 88507
+        },
+        {
+          "ano": 2021,
+          "valorMilRS": 115302
+        },
+        {
+          "ano": 2022,
+          "valorMilRS": 129940
+        },
+        {
+          "ano": 2023,
+          "valorMilRS": 159307
+        },
+        {
+          "ano": 2024,
+          "valorMilRS": 204300
+        },
+        {
+          "ano": 2025,
+          "valorMilRS": 191800
+        }
+      ]
+    },
+    {
+      "codIbge": "3530409",
+      "nome": "Mirassolândia",
+      "corrente": [
+        {
+          "ano": 2006,
+          "valorMilRS": 7569
+        },
+        {
+          "ano": 2007,
+          "valorMilRS": 7310
+        },
+        {
+          "ano": 2008,
+          "valorMilRS": 8603
+        },
+        {
+          "ano": 2009,
+          "valorMilRS": 8603
+        },
+        {
+          "ano": 2010,
+          "valorMilRS": 18440
+        },
+        {
+          "ano": 2011,
+          "valorMilRS": 21016
+        },
+        {
+          "ano": 2012,
+          "valorMilRS": 23412
+        },
+        {
+          "ano": 2013,
+          "valorMilRS": 21565
+        },
+        {
+          "ano": 2014,
+          "valorMilRS": 47782
+        },
+        {
+          "ano": 2015,
+          "valorMilRS": 24078
+        },
+        {
+          "ano": 2016,
+          "valorMilRS": 28916
+        },
+        {
+          "ano": 2017,
+          "valorMilRS": 34409
+        },
+        {
+          "ano": 2018,
+          "valorMilRS": 35585
+        },
+        {
+          "ano": 2019,
+          "valorMilRS": 160928
+        },
+        {
+          "ano": 2020,
+          "valorMilRS": 46411
+        },
+        {
+          "ano": 2021,
+          "valorMilRS": 55150
+        },
+        {
+          "ano": 2022,
+          "valorMilRS": 55914
+        },
+        {
+          "ano": 2023,
+          "valorMilRS": 74256
+        },
+        {
+          "ano": 2024,
+          "valorMilRS": 57451
+        },
+        {
+          "ano": 2025,
+          "valorMilRS": 85758
+        }
+      ]
+    },
+    {
+      "codIbge": "3531407",
+      "nome": "Monte Aprazível",
+      "corrente": [
+        {
+          "ano": 2006,
+          "valorMilRS": 61272
+        },
+        {
+          "ano": 2007,
+          "valorMilRS": 53634
+        },
+        {
+          "ano": 2008,
+          "valorMilRS": 57960
+        },
+        {
+          "ano": 2009,
+          "valorMilRS": 68115
+        },
+        {
+          "ano": 2010,
+          "valorMilRS": 75418
+        },
+        {
+          "ano": 2011,
+          "valorMilRS": 116414
+        },
+        {
+          "ano": 2012,
+          "valorMilRS": 124084
+        },
+        {
+          "ano": 2013,
+          "valorMilRS": 116355
+        },
+        {
+          "ano": 2014,
+          "valorMilRS": 98819
+        },
+        {
+          "ano": 2015,
+          "valorMilRS": 97977
+        },
+        {
+          "ano": 2016,
+          "valorMilRS": 97813
+        },
+        {
+          "ano": 2017,
+          "valorMilRS": 131225
+        },
+        {
+          "ano": 2018,
+          "valorMilRS": 115410
+        },
+        {
+          "ano": 2019,
+          "valorMilRS": 126248
+        },
+        {
+          "ano": 2020,
+          "valorMilRS": 133678
+        },
+        {
+          "ano": 2021,
+          "valorMilRS": 209969
+        },
+        {
+          "ano": 2022,
+          "valorMilRS": 239483
+        },
+        {
+          "ano": 2023,
+          "valorMilRS": 235622
+        },
+        {
+          "ano": 2024,
+          "valorMilRS": 320860
+        },
+        {
+          "ano": 2025,
+          "valorMilRS": 291783
+        }
+      ]
+    },
+    {
+      "codIbge": "3532504",
+      "nome": "Neves Paulista",
+      "corrente": [
+        {
+          "ano": 2006,
+          "valorMilRS": 25141
+        },
+        {
+          "ano": 2007,
+          "valorMilRS": 24525
+        },
+        {
+          "ano": 2008,
+          "valorMilRS": 24330
+        },
+        {
+          "ano": 2009,
+          "valorMilRS": 33907
+        },
+        {
+          "ano": 2010,
+          "valorMilRS": 38043
+        },
+        {
+          "ano": 2011,
+          "valorMilRS": 51689
+        },
+        {
+          "ano": 2012,
+          "valorMilRS": 54144
+        },
+        {
+          "ano": 2013,
+          "valorMilRS": 47373
+        },
+        {
+          "ano": 2014,
+          "valorMilRS": 38527
+        },
+        {
+          "ano": 2015,
+          "valorMilRS": 41648
+        },
+        {
+          "ano": 2016,
+          "valorMilRS": 55597
+        },
+        {
+          "ano": 2017,
+          "valorMilRS": 64350
+        },
+        {
+          "ano": 2018,
+          "valorMilRS": 61401
+        },
+        {
+          "ano": 2019,
+          "valorMilRS": 61932
+        },
+        {
+          "ano": 2020,
+          "valorMilRS": 69608
+        },
+        {
+          "ano": 2021,
+          "valorMilRS": 88438
+        },
+        {
+          "ano": 2022,
+          "valorMilRS": 126445
+        },
+        {
+          "ano": 2023,
+          "valorMilRS": 151147
+        },
+        {
+          "ano": 2024,
+          "valorMilRS": 169869
+        },
+        {
+          "ano": 2025,
+          "valorMilRS": 156586
+        }
+      ]
+    },
+    {
+      "codIbge": "3532702",
+      "nome": "Nipoã",
+      "corrente": [
+        {
+          "ano": 2006,
+          "valorMilRS": 27937
+        },
+        {
+          "ano": 2007,
+          "valorMilRS": 20570
+        },
+        {
+          "ano": 2008,
+          "valorMilRS": 20474
+        },
+        {
+          "ano": 2009,
+          "valorMilRS": 28826
+        },
+        {
+          "ano": 2010,
+          "valorMilRS": 33321
+        },
+        {
+          "ano": 2011,
+          "valorMilRS": 47239
+        },
+        {
+          "ano": 2012,
+          "valorMilRS": 42245
+        },
+        {
+          "ano": 2013,
+          "valorMilRS": 35847
+        },
+        {
+          "ano": 2014,
+          "valorMilRS": 38555
+        },
+        {
+          "ano": 2015,
+          "valorMilRS": 36473
+        },
+        {
+          "ano": 2016,
+          "valorMilRS": 38169
+        },
+        {
+          "ano": 2017,
+          "valorMilRS": 44144
+        },
+        {
+          "ano": 2018,
+          "valorMilRS": 43585
+        },
+        {
+          "ano": 2019,
+          "valorMilRS": 42139
+        },
+        {
+          "ano": 2020,
+          "valorMilRS": 41123
+        },
+        {
+          "ano": 2021,
+          "valorMilRS": 62824
+        },
+        {
+          "ano": 2022,
+          "valorMilRS": 77727
+        },
+        {
+          "ano": 2023,
+          "valorMilRS": 96387
+        },
+        {
+          "ano": 2024,
+          "valorMilRS": 119565
+        },
+        {
+          "ano": 2025,
+          "valorMilRS": 78463
+        }
+      ]
+    },
+    {
+      "codIbge": "3532801",
+      "nome": "Nova Aliança",
+      "corrente": [
+        {
+          "ano": 2006,
+          "valorMilRS": 17506
+        },
+        {
+          "ano": 2007,
+          "valorMilRS": 36015
+        },
+        {
+          "ano": 2008,
+          "valorMilRS": 30302
+        },
+        {
+          "ano": 2009,
+          "valorMilRS": 31302
+        },
+        {
+          "ano": 2010,
+          "valorMilRS": 33898
+        },
+        {
+          "ano": 2011,
+          "valorMilRS": 52118
+        },
+        {
+          "ano": 2012,
+          "valorMilRS": 51097
+        },
+        {
+          "ano": 2013,
+          "valorMilRS": 50886
+        },
+        {
+          "ano": 2014,
+          "valorMilRS": 45292
+        },
+        {
+          "ano": 2015,
+          "valorMilRS": 50947
+        },
+        {
+          "ano": 2016,
+          "valorMilRS": 74272
+        },
+        {
+          "ano": 2017,
+          "valorMilRS": 77660
+        },
+        {
+          "ano": 2018,
+          "valorMilRS": 62546
+        },
+        {
+          "ano": 2019,
+          "valorMilRS": 59971
+        },
+        {
+          "ano": 2020,
+          "valorMilRS": 59345
+        },
+        {
+          "ano": 2021,
+          "valorMilRS": 91740
+        },
+        {
+          "ano": 2022,
+          "valorMilRS": 125289
+        },
+        {
+          "ano": 2023,
+          "valorMilRS": 122302
+        },
+        {
+          "ano": 2024,
+          "valorMilRS": 160969
+        },
+        {
+          "ano": 2025,
+          "valorMilRS": 137530
+        }
+      ]
+    },
+    {
+      "codIbge": "3533007",
+      "nome": "Nova Granada",
+      "corrente": [
+        {
+          "ano": 2006,
+          "valorMilRS": 44576
+        },
+        {
+          "ano": 2007,
+          "valorMilRS": 55319
+        },
+        {
+          "ano": 2008,
+          "valorMilRS": 65219
+        },
+        {
+          "ano": 2009,
+          "valorMilRS": 71418
+        },
+        {
+          "ano": 2010,
+          "valorMilRS": 58582
+        },
+        {
+          "ano": 2011,
+          "valorMilRS": 65417
+        },
+        {
+          "ano": 2012,
+          "valorMilRS": 73349
+        },
+        {
+          "ano": 2013,
+          "valorMilRS": 86125
+        },
+        {
+          "ano": 2014,
+          "valorMilRS": 148739
+        },
+        {
+          "ano": 2015,
+          "valorMilRS": 126611
+        },
+        {
+          "ano": 2016,
+          "valorMilRS": 216854
+        },
+        {
+          "ano": 2017,
+          "valorMilRS": 225742
+        },
+        {
+          "ano": 2018,
+          "valorMilRS": 186594
+        },
+        {
+          "ano": 2019,
+          "valorMilRS": 103403
+        },
+        {
+          "ano": 2020,
+          "valorMilRS": 208031
+        },
+        {
+          "ano": 2021,
+          "valorMilRS": 295452
+        },
+        {
+          "ano": 2022,
+          "valorMilRS": 322530
+        },
+        {
+          "ano": 2023,
+          "valorMilRS": 355720
+        },
+        {
+          "ano": 2024,
+          "valorMilRS": 481535
+        },
+        {
+          "ano": 2025,
+          "valorMilRS": 416521
+        }
+      ]
+    },
+    {
+      "codIbge": "3534005",
+      "nome": "Onda Verde",
+      "corrente": [
+        {
+          "ano": 2006,
+          "valorMilRS": 48266
+        },
+        {
+          "ano": 2007,
+          "valorMilRS": 53813
+        },
+        {
+          "ano": 2008,
+          "valorMilRS": 69023
+        },
+        {
+          "ano": 2009,
+          "valorMilRS": 39279
+        },
+        {
+          "ano": 2010,
+          "valorMilRS": 57439
+        },
+        {
+          "ano": 2011,
+          "valorMilRS": 60523
+        },
+        {
+          "ano": 2012,
+          "valorMilRS": 67021
+        },
+        {
+          "ano": 2013,
+          "valorMilRS": 83931
+        },
+        {
+          "ano": 2014,
+          "valorMilRS": 66291
+        },
+        {
+          "ano": 2015,
+          "valorMilRS": 51866
+        },
+        {
+          "ano": 2016,
+          "valorMilRS": 65395
+        },
+        {
+          "ano": 2017,
+          "valorMilRS": 79826
+        },
+        {
+          "ano": 2018,
+          "valorMilRS": 71870
+        },
+        {
+          "ano": 2019,
+          "valorMilRS": 92741
+        },
+        {
+          "ano": 2020,
+          "valorMilRS": 86756
+        },
+        {
+          "ano": 2021,
+          "valorMilRS": 133625
+        },
+        {
+          "ano": 2022,
+          "valorMilRS": 164165
+        },
+        {
+          "ano": 2023,
+          "valorMilRS": 238887
+        },
+        {
+          "ano": 2024,
+          "valorMilRS": 292122
+        },
+        {
+          "ano": 2025,
+          "valorMilRS": 230642
+        }
+      ]
+    },
+    {
+      "codIbge": "3535002",
+      "nome": "Palestina",
+      "corrente": [
+        {
+          "ano": 2006,
+          "valorMilRS": 54779
+        },
+        {
+          "ano": 2007,
+          "valorMilRS": 73444
+        },
+        {
+          "ano": 2008,
+          "valorMilRS": 84775
+        },
+        {
+          "ano": 2009,
+          "valorMilRS": 84775
+        },
+        {
+          "ano": 2010,
+          "valorMilRS": 148659
+        },
+        {
+          "ano": 2011,
+          "valorMilRS": 163811
+        },
+        {
+          "ano": 2012,
+          "valorMilRS": 161801
+        },
+        {
+          "ano": 2013,
+          "valorMilRS": 151157
+        },
+        {
+          "ano": 2014,
+          "valorMilRS": 157675
+        },
+        {
+          "ano": 2015,
+          "valorMilRS": 154243
+        },
+        {
+          "ano": 2016,
+          "valorMilRS": 221430
+        },
+        {
+          "ano": 2017,
+          "valorMilRS": 276682
+        },
+        {
+          "ano": 2018,
+          "valorMilRS": 178146
+        },
+        {
+          "ano": 2019,
+          "valorMilRS": 209667
+        },
+        {
+          "ano": 2020,
+          "valorMilRS": 238821
+        },
+        {
+          "ano": 2021,
+          "valorMilRS": 287734
+        },
+        {
+          "ano": 2022,
+          "valorMilRS": 393232
+        },
+        {
+          "ano": 2023,
+          "valorMilRS": 439342
+        },
+        {
+          "ano": 2024,
+          "valorMilRS": 524129
+        },
+        {
+          "ano": 2025,
+          "valorMilRS": 416016
+        }
+      ]
+    },
+    {
+      "codIbge": "3539905",
+      "nome": "Poloni",
+      "corrente": [
+        {
+          "ano": 2006,
+          "valorMilRS": 13150
+        },
+        {
+          "ano": 2007,
+          "valorMilRS": 23661
+        },
+        {
+          "ano": 2008,
+          "valorMilRS": 15317
+        },
+        {
+          "ano": 2009,
+          "valorMilRS": 23477
+        },
+        {
+          "ano": 2010,
+          "valorMilRS": 27895
+        },
+        {
+          "ano": 2011,
+          "valorMilRS": 39733
+        },
+        {
+          "ano": 2012,
+          "valorMilRS": 37319
+        },
+        {
+          "ano": 2013,
+          "valorMilRS": 32756
+        },
+        {
+          "ano": 2014,
+          "valorMilRS": 26652
+        },
+        {
+          "ano": 2015,
+          "valorMilRS": 29448
+        },
+        {
+          "ano": 2016,
+          "valorMilRS": 33313
+        },
+        {
+          "ano": 2017,
+          "valorMilRS": 39882
+        },
+        {
+          "ano": 2018,
+          "valorMilRS": 37062
+        },
+        {
+          "ano": 2019,
+          "valorMilRS": 39441
+        },
+        {
+          "ano": 2020,
+          "valorMilRS": 47051
+        },
+        {
+          "ano": 2021,
+          "valorMilRS": 60785
+        },
+        {
+          "ano": 2022,
+          "valorMilRS": 103489
+        },
+        {
+          "ano": 2023,
+          "valorMilRS": 99662
+        },
+        {
+          "ano": 2024,
+          "valorMilRS": 119716
+        },
+        {
+          "ano": 2025,
+          "valorMilRS": 109463
+        }
+      ]
+    },
+    {
+      "codIbge": "3540804",
+      "nome": "Potirendaba",
+      "corrente": [
+        {
+          "ano": 2006,
+          "valorMilRS": 35848
+        },
+        {
+          "ano": 2007,
+          "valorMilRS": 37490
+        },
+        {
+          "ano": 2008,
+          "valorMilRS": 48736
+        },
+        {
+          "ano": 2009,
+          "valorMilRS": 56382
+        },
+        {
+          "ano": 2010,
+          "valorMilRS": 60647
+        },
+        {
+          "ano": 2011,
+          "valorMilRS": 89379
+        },
+        {
+          "ano": 2012,
+          "valorMilRS": 86846
+        },
+        {
+          "ano": 2013,
+          "valorMilRS": 85763
+        },
+        {
+          "ano": 2014,
+          "valorMilRS": 81569
+        },
+        {
+          "ano": 2015,
+          "valorMilRS": 85810
+        },
+        {
+          "ano": 2016,
+          "valorMilRS": 106720
+        },
+        {
+          "ano": 2017,
+          "valorMilRS": 138816
+        },
+        {
+          "ano": 2018,
+          "valorMilRS": 103501
+        },
+        {
+          "ano": 2019,
+          "valorMilRS": 94717
+        },
+        {
+          "ano": 2020,
+          "valorMilRS": 107534
+        },
+        {
+          "ano": 2021,
+          "valorMilRS": 146869
+        },
+        {
+          "ano": 2022,
+          "valorMilRS": 201174
+        },
+        {
+          "ano": 2023,
+          "valorMilRS": 228071
+        },
+        {
+          "ano": 2024,
+          "valorMilRS": 256047
+        },
+        {
+          "ano": 2025,
+          "valorMilRS": 226674
+        }
+      ]
+    },
+    {
+      "codIbge": "3549805",
+      "nome": "São José do Rio Preto",
+      "corrente": [
+        {
+          "ano": 2006,
+          "valorMilRS": 10571
+        },
+        {
+          "ano": 2007,
+          "valorMilRS": 16518
+        },
+        {
+          "ano": 2008,
+          "valorMilRS": 16768
+        },
+        {
+          "ano": 2009,
+          "valorMilRS": 25323
+        },
+        {
+          "ano": 2010,
+          "valorMilRS": 26757
+        },
+        {
+          "ano": 2011,
+          "valorMilRS": 41796
+        },
+        {
+          "ano": 2012,
+          "valorMilRS": 36125
+        },
+        {
+          "ano": 2013,
+          "valorMilRS": 35686
+        },
+        {
+          "ano": 2014,
+          "valorMilRS": 33040
+        },
+        {
+          "ano": 2015,
+          "valorMilRS": 35486
+        },
+        {
+          "ano": 2016,
+          "valorMilRS": 39977
+        },
+        {
+          "ano": 2017,
+          "valorMilRS": 44331
+        },
+        {
+          "ano": 2018,
+          "valorMilRS": 48562
+        },
+        {
+          "ano": 2019,
+          "valorMilRS": 39289
+        },
+        {
+          "ano": 2020,
+          "valorMilRS": 45338
+        },
+        {
+          "ano": 2021,
+          "valorMilRS": 57682
+        },
+        {
+          "ano": 2022,
+          "valorMilRS": 70610
+        },
+        {
+          "ano": 2023,
+          "valorMilRS": 73063
+        },
+        {
+          "ano": 2024,
+          "valorMilRS": 78607
+        },
+        {
+          "ano": 2025,
+          "valorMilRS": 80365
+        }
+      ]
+    },
+    {
+      "codIbge": "3553401",
+      "nome": "Tanabi",
+      "corrente": [
+        {
+          "ano": 2006,
+          "valorMilRS": 42426
+        },
+        {
+          "ano": 2007,
+          "valorMilRS": 44137
+        },
+        {
+          "ano": 2008,
+          "valorMilRS": 92381
+        },
+        {
+          "ano": 2009,
+          "valorMilRS": 94748
+        },
+        {
+          "ano": 2010,
+          "valorMilRS": 108696
+        },
+        {
+          "ano": 2011,
+          "valorMilRS": 157927
+        },
+        {
+          "ano": 2012,
+          "valorMilRS": 169385
+        },
+        {
+          "ano": 2013,
+          "valorMilRS": 157821
+        },
+        {
+          "ano": 2014,
+          "valorMilRS": 132864
+        },
+        {
+          "ano": 2015,
+          "valorMilRS": 144652
+        },
+        {
+          "ano": 2016,
+          "valorMilRS": 171057
+        },
+        {
+          "ano": 2017,
+          "valorMilRS": 200122
+        },
+        {
+          "ano": 2018,
+          "valorMilRS": 175567
+        },
+        {
+          "ano": 2019,
+          "valorMilRS": 161890
+        },
+        {
+          "ano": 2020,
+          "valorMilRS": 199344
+        },
+        {
+          "ano": 2021,
+          "valorMilRS": 264397
+        },
+        {
+          "ano": 2022,
+          "valorMilRS": 397052
+        },
+        {
+          "ano": 2023,
+          "valorMilRS": 387793
+        },
+        {
+          "ano": 2024,
+          "valorMilRS": 447805
+        },
+        {
+          "ano": 2025,
+          "valorMilRS": 537819
+        }
+      ]
+    },
+    {
+      "codIbge": "3555356",
+      "nome": "Ubarana",
+      "corrente": [
+        {
+          "ano": 2006,
+          "valorMilRS": 27065
+        },
+        {
+          "ano": 2007,
+          "valorMilRS": 36239
+        },
+        {
+          "ano": 2008,
+          "valorMilRS": 34954
+        },
+        {
+          "ano": 2009,
+          "valorMilRS": 34453
+        },
+        {
+          "ano": 2010,
+          "valorMilRS": 38179
+        },
+        {
+          "ano": 2011,
+          "valorMilRS": 58732
+        },
+        {
+          "ano": 2012,
+          "valorMilRS": 51301
+        },
+        {
+          "ano": 2013,
+          "valorMilRS": 61936
+        },
+        {
+          "ano": 2014,
+          "valorMilRS": 63075
+        },
+        {
+          "ano": 2015,
+          "valorMilRS": 59788
+        },
+        {
+          "ano": 2016,
+          "valorMilRS": 97924
+        },
+        {
+          "ano": 2017,
+          "valorMilRS": 106883
+        },
+        {
+          "ano": 2018,
+          "valorMilRS": 97378
+        },
+        {
+          "ano": 2019,
+          "valorMilRS": 119211
+        },
+        {
+          "ano": 2020,
+          "valorMilRS": 113550
+        },
+        {
+          "ano": 2021,
+          "valorMilRS": 146134
+        },
+        {
+          "ano": 2022,
+          "valorMilRS": 170292
+        },
+        {
+          "ano": 2023,
+          "valorMilRS": 204707
+        },
+        {
+          "ano": 2024,
+          "valorMilRS": 306313
+        },
+        {
+          "ano": 2025,
+          "valorMilRS": 273573
+        }
+      ]
+    }
+  ]
+}

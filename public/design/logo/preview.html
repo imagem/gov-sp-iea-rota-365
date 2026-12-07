@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rota 365 — Pacote de Identidade SVG (v2)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, 'Segoe UI', Roboto, sans-serif;
+      background: #0F172A;
+      color: #E2E8F0;
+      padding: 40px 24px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1080px; margin: 0 auto; }
+    h1 { font-size: 28px; font-weight: 800; margin-bottom: 8px; color: #F8FAFC; }
+    p.subtitle { color: #94A3B8; margin-bottom: 32px; font-size: 15px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+    .card {
+      border-radius: 16px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .card.light { background: #FFFFFF; color: #0F172A; }
+    .card.dark { background: #0B1120; color: #F8FAFC; }
+    .label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      opacity: 0.65;
+      align-self: flex-start;
+    }
+    .size-test {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      width: 100%;
+      justify-content: center;
+    }
+    .swatch-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .swatch {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #1E293B;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: monospace;
+    }
+    .dot { width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Rota 365 — Pacote SVG (v2)</h1>
+    <p class="subtitle">Identidade visual vetorial atualizada com a paleta #FFCC00 e #FF3300 para a demonstração do plano de perenização de rotas rurais (IEA).</p>
+
+    <div class="grid">
+      <div class="card light">
+        <span class="label">Tema Claro — Logotipo Horizontal</span>
+        <img src="rota-365-logo-horizontal-light.svg" alt="Rota 365 Light" style="max-width: 100%; height: auto;" />
+        <div class="size-test">
+          <img src="rota-365-icon-light.svg" width="64" height="64" alt="64px" />
+          <img src="rota-365-icon-light.svg" width="32" height="32" alt="32px" />
+          <img src="rota-365-icon-light.svg" width="20" height="20" alt="20px" />
+          <img src="rota-365-icon-mono-dark.svg" width="48" height="48" alt="Mono Dark" />
+        </div>
+      </div>
+
+      <div class="card dark">
+        <span class="label">Tema Escuro — Logotipo Horizontal</span>
+        <img src="rota-365-logo-horizontal-dark.svg" alt="Rota 365 Dark" style="max-width: 100%; height: auto;" />
+        <div class="size-test">
+          <img src="rota-365-icon-dark.svg" width="64" height="64" alt="64px" />
+          <img src="rota-365-icon-dark.svg" width="32" height="32" alt="32px" />
+          <img src="rota-365-icon-dark.svg" width="20" height="20" alt="20px" />
+          <img src="rota-365-icon-mono-light.svg" width="48" height="48" alt="Mono Light" />
+        </div>
+      </div>
+    </div>
+
+    <div class="swatch-bar">
+      <div class="swatch"><span class="dot" style="background:#FFCC00"></span>#FFCC00 Arco Principal / Destaque Dark</div>
+      <div class="swatch"><span class="dot" style="background:#FF3300"></span>#FF3300 Telemetria / Destaque Light</div>
+      <div class="swatch"><span class="dot" style="background:#0F172A"></span>#0F172A Base Escura</div>
+      <div class="swatch"><span class="dot" style="background:#F8FAFC"></span>#F8FAFC Base Clara</div>
+    </div>
+  </div>
+</body>
+</html>
